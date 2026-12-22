@@ -72,8 +72,8 @@
     const b=button(p,'filter '+extra,'Menü öffnen',()=>openDialog(drawer));
     b.setAttribute('aria-controls','drawer');return b;
   }
-  function nav(p,active='projekte',large=false){
-    const n=add(p,'nav','primary'+(large?' big':''));n.id='nav';
+  function nav(p,active='projekte'){
+    const n=add(p,'nav','primary');n.id='nav';
     for(const [label,path] of [['Projekte',base],['About','?page=about'],['Services','?page=services']]){
       const a=anchor(n,'nav-link',label,path);
       if(label.toLowerCase()===active)a.setAttribute('aria-current','page');
@@ -177,12 +177,20 @@
   const projectURL=p=>'?project='+encodeURIComponent(p.id);
   function tile(parent,p,i){
     const a=anchor(parent,'tile','',projectURL(p));a.setAttribute('aria-label',p.title);
+    const isOverview=parent.classList.contains('overview');
+    if(isOverview){
+      // The original uses the last selected category for multi-category mobile covers.
+      const arrow={Produkt:'product',Grafik:'graphic',Szenografie:'scenography'}[p.tags.at(-1)]||'product';
+      a.style.setProperty('--mobile-arrow','url(assets/ui/'+arrow+'-mobile.svg)');
+    }
     const im=add(a,'img');im.alt='';im.draggable=false;im.decoding='async';
     if(i>=3)im.loading='lazy';
     if(p.coverSet&&p.coverSet.original===p.image){
-      im.sizes=parent.classList.contains('overview')?'(max-width:820px) 100vw, 45vw':'(max-width:820px) 50vw, 33vw';
+      im.sizes=isOverview?'(max-width:820px) 100vw, 45vw':
+        '(max-width:820px) 50vw, '+(parent.classList.contains('category-grid')?'33.333vw':'25vw');
       im.srcset=[224,512,768].filter(w=>p.coverSet[w]).map(w=>p.coverSet[w]+' '+w+'w').join(', ');
     }
+    if(im.srcset&&p.coverSet.originalWidth>768)im.srcset+=', '+p.image+' '+p.coverSet.originalWidth+'w';
     im.src=cover(p)||'';
     add(a,'span','caption',p.title);
     if(p.animation){
@@ -213,7 +221,7 @@
   }
   function gridView(){
     if(tag)mount.style.setProperty('--accent',color(tag));
-    nav(mount,'projekte',view==='index');
+    nav(mount);
     if(tag){
       const bar=add(mount,'div','strip');
       anchor(bar,'nav-link',tag+(tag==='Szenografie'?'':' Design'),base);
@@ -222,16 +230,36 @@
     projects.filter(p=>!tag||p.tags.includes(tag)).sort((a,b)=>(a.gridOrder??-1)-(b.gridOrder??-1)).forEach((p,i)=>tile(list,p,i));
   }
   function index(){
-    nav(mount,'projekte',true);
+    nav(mount);
     const list=add(mount,'section','directory'),frame=add(list,'div','peek');
     const ordered=projects.slice().sort((a,b)=>(a.indexOrder??-1)-(b.indexOrder??-1));
-    ordered.forEach((p,i)=>{
+    const initial=ordered.find(p=>p.id==='davoser')||ordered[0];
+    let shown,pending;
+    function display(p){
+      if(!p||mobile.matches||pending===p)return;
+      pending=p;
+      if(shown===p)return;
+      const im=new Image();im.alt='';im.decoding='async';
+      im.onload=()=>{
+        if(pending!==p||mobile.matches)return;
+        const previous=frame.firstElementChild;
+        frame.replaceChildren(im);shown=p;
+        if(previous){
+          frame.prepend(previous);
+          const fade=motion(im,[{opacity:0},{opacity:1}],165);
+          if(fade)fade.finished.finally(()=>previous.remove());
+          else previous.remove();
+        }
+      };
+      im.src=cover(p);
+    }
+    display(initial);
+    mobile.addEventListener('change',()=>{pending=null;display(initial)});
+    ordered.forEach(p=>{
       const a=anchor(list,'nav-link',p.title,projectURL(p));
-      const reveal=()=>{frame.replaceChildren();still(frame,cover(p),p.title,true);frame.classList.add('show')};
-      a.onpointerenter=e=>{if(e.pointerType!=='touch')reveal()};a.onfocus=reveal;
-      a.onblur=()=>frame.classList.remove('show');
+      a.onpointerenter=e=>{if(e.pointerType!=='touch')display(p)};
+      a.onfocus=()=>display(p);
     });
-    list.onpointerleave=()=>frame.classList.remove('show');
   }
   function person(group,block){
     const b=add(group,'section','member');
@@ -265,7 +293,7 @@
     const hero=add(mount,'header','case');
     const heroArt=add(hero,'picture','hero-art');
     const poster=p.hero||cover(p);
-    const variant=p.id==='seria-grischuna'?data.pages.home[0]?.mobileImage:null;
+    const variant=p.id==='seria-grischuna'&&p.hero===data.pages.home[0]?.image?data.pages.home[0]?.mobileImage:null;
     if(variant){const source=add(heroArt,'source');source.media=mobile.media;source.srcset=variant}
     still(heroArt,poster,p.title,true);
     button(hero,'down','Weiter',()=>go('#story'));
