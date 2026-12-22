@@ -294,22 +294,26 @@
     const list=add(mount,'section','directory'),frame=add(list,'div','peek');
     const ordered=projects.slice().sort((a,b)=>(a.indexOrder??-1)-(b.indexOrder??-1));
     const initial=ordered.find(p=>p.id==='davoser')||ordered[0];
-    let pending;
-    function display(p){
-      if(!p||mobile.matches||pending===p)return;
-      pending=p;
+    let pending,atRest;
+    function display(p,rest=false){
+      if(!p||mobile.matches||(pending===p&&atRest===rest))return;
+      pending=p;atRest=rest;
       const im=new Image();im.alt='';im.decoding='async';im.dataset.project=p.id;
+      if(rest)im.className='index-cover';
       im.src=cover(p);swapImage(frame,im);
     }
-    display(ordered.find(p=>projectURL(p)===saved?.href)||initial);
-    list.onpointerleave=()=>display(initial);
-    frame.onpointerenter=()=>display(initial);
-    list.onfocusout=e=>{if(!list.contains(e.relatedTarget))display(initial)};
-    mobile.addEventListener('change',()=>{pending=null;display(initial)},{signal:scene.signal});
+    const reset=()=>display(initial,true);
+    const selected=ordered.find(p=>projectURL(p)===saved?.href);
+    if(selected)display(selected);else reset();
+    list.onpointerleave=reset;
+    list.onfocusout=e=>{if(!list.contains(e.relatedTarget))reset()};
+    mobile.addEventListener('change',()=>{pending=null;reset()},{signal:scene.signal});
     ordered.forEach(p=>{
-      const a=anchor(list,'nav-link',p.title,projectURL(p));
+      const a=anchor(list,'nav-link','',projectURL(p));
+      add(a,'span','',p.title);
+      a.title=p.title;
       a.onpointerenter=e=>{if(e.pointerType!=='touch')display(p)};
-      a.onpointerleave=e=>{if(!e.relatedTarget?.closest?.('.directory .nav-link'))display(initial)};
+      a.onpointerleave=e=>{if(!e.relatedTarget?.closest?.('.directory .nav-link'))reset()};
       a.onfocus=()=>display(p);
     });
   }
