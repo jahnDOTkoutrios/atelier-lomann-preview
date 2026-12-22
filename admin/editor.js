@@ -1,0 +1,1065 @@
+(() => {
+  'use strict';
+
+  const preview = window.AtelierPreview;
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const main = $('main');
+  const more = $('#more-actions');
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[char]);
+  const icon = name => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
+  const clone = value => structuredClone(value);
+  const color = tag => ({Produkt:'#8162ff', Grafik:'#97b291', Szenografie:'#ff6262'})[tag] || '#161616';
+  const swatch = tag => '<i class="swatch" style="background:' + color(tag) + '"></i>';
+  const maxSize = 1024 ** 3;
+
+  let session, site, demo = false, lastDraft, tab = 'projects', search = '', listY = 0;
+  let busy = false, changed = false, uploading = 0, noticeTimer;
+
+  const message = (text, duration = 4500) => {
+    const region = $('#notice');
+    clearTimeout(noticeTimer);
+    region.textContent = text;
+    region.hidden = !text;
+    if (text && duration) noticeTimer = setTimeout(() => { region.hidden = true; }, duration);
+  };
+  function confirmAction(title, body, action) {
+    const dialog = $('#confirm');
+    $('h2', dialog).textContent = title;
+    $('p', dialog).textContent = body;
+    $('.primary', dialog).textContent = action;
+    dialog.returnValue = 'no';
+    dialog.showModal();
+    return new Promise(resolve => dialog.addEventListener('close',
+      () => resolve(dialog.returnValue === 'yes'), {once: true}));
+  }
+  async function mayLeave() {
+    if (busy || uploading) { message('Please wait until the upload or save has finished.'); return false; }
+    if (!changed) return true;
+    return confirmAction('Discard changes?', 'Your edits have not been saved.', 'Discard');
+  }
+  window.addEventListener('beforeunload', event => {
+    if (!changed && !busy && !uploading) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
+  async function request(action, data) {
+    const init = {cache:'no-store', headers:{'Accept':'application/json'}};
+    if (data !== undefined) {
+      init.method = 'POST';
+      init.headers['X-CSRF-Token'] = session.csrf;
+      if (data instanceof FormData) init.body = data;
+      else {
+        init.headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(data);
+      }
+    }
+    const response = await fetch('api.php?action=' + action, init);
+    const json = await response.json().catch(() => null);
+    if (!response.ok || !json || json.error) {
+      throw Object.assign(new Error(json?.error || 'Could not reach the editor. Please try again.'), {status:response.status});
+    }
+    return json;
+  }
+
+  function locked(msg) {
+    main.innerHTML = '<section class="signin"><h2>Editor unavailable</h2><p class="subtle">' + esc(msg) +
+      '</p><button class="button primary">Try again</button></section>';
+    $('button', main).onclick = () => location.reload();
+  }
+
+  async function boot() {
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    try {
+      const marker = await fetch('demo.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+      demo = marker?.demo === true;
+      if (!demo) {
+        session = await request('status').catch(error => {
+          if (!local) throw error;
+          return null;
+        });
+        if (session?.configured) return session.authenticated ? openEditor(session.site) : login();
+        if (!local) return locked('The editor needs a password before it can be used. Ask the site administrator to complete setup.');
+        demo = true;
+      }
+      lastDraft = preview.read();
+      if (lastDraft) return openEditor(JSON.parse(lastDraft));
+      const response = await fetch('../content/site.json', {cache:'no-store'});
+      if (!response.ok) throw new Error('Unable to load the project list.');
+      openEditor(await response.json());
+    } catch (error) { locked(error.message); }
+  }
+  function login() {
+    site = null;
+    changed = false;
+    $('nav').hidden = more.hidden = true;
+    main.innerHTML = '<form class="signin"><h1>Sign in</h1>' +
+      '<label class="field"><span>Password</span><input type="password" required autocomplete="current-password" autofocus></label>' +
+      '<p class="error" role="alert" hidden></p><button class="button primary">Sign in</button></form>';
+    $('input', main).focus();
+    $('form', main).onsubmit = async event => {
+      event.preventDefault();
+      const button = $('button', main);
+      button.disabled = true;
+      try {
+        session = await request('login', {password:$('input', main).value});
+        openEditor(session.site);
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) session = await request('status').catch(() => session);
+        $('.error', main).textContent = error.message;
+        $('.error', main).hidden = false;
+        button.disabled = false;
+        $('input', main).select();
+      }
+    };
+  }
+  async function reauthenticate() {
+    const dialog = document.createElement('dialog');
+    dialog.innerHTML = '<form method="dialog"><h2>Sign in again</h2><p>Your edits are still here. Sign in to continue.</p>' +
+      '<label class="field"><span>Password</span><input type="password" required autocomplete="current-password"></label>' +
+      '<div class="buttons"><button class="button primary" value="yes">Sign in</button><button value="no" formnovalidate class="button">Cancel</button></div></form>';
+    document.body.append(dialog);
+    dialog.showModal();
+    await new Promise(resolve => dialog.onclose = resolve);
+    const password = $('input', dialog).value;
+    dialog.remove();
+    if (dialog.returnValue !== 'yes') throw new Error('Your changes are still unsaved.');
+    const oldVersion = session.version;
+    session = {...await request('status'), version:oldVersion};
+    session = {...await request('login', {password}), version:oldVersion};
+  }
+  async function post(action, data) {
+    try { return await request(action, data); }
+    catch (error) {
+      if (![401,403].includes(error.status)) throw error;
+      await reauthenticate();
+      return request(action, data);
+    }
+  }
+  function openEditor(content) {
+    if (!content || !Array.isArray(content.projects)) throw new Error('This copy of the project list is unreadable.');
+    site = content;
+    $('nav').hidden = more.hidden = false;
+    $('#demo-badge').hidden = $('#reset').hidden = !demo;
+    $('#logout').hidden = demo;
+    showList();
+  }
+  async function save(next, verb = 'Saved') {
+    if (busy || uploading) return;
+    busy = true;
+    main.inert = true;
+    message('Saving…', 0);
+    try {
+      if (demo) {
+        if (preview.read() !== lastDraft) throw new Error('Another tab saved changes. Reload to use the latest copy.');
+        preview.save(next);
+        lastDraft = preview.read();
+      } else {
+        const response = await post('save', {version:session.version, site:next});
+        session.version = response.version;
+      }
+      site = next;
+      showList(true);
+      message(demo ? 'Saved to this browser. View site to preview.' : verb);
+    } catch (error) {
+      message(error.status === 409 ? 'Someone else saved first. Reload before editing the latest copy.' : error.message, 8500);
+    } finally { busy = false; main.inert = false; }
+  }
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('summary')) more.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') more.open = false;
+  });
+  $('#logout').onclick = async () => {
+    if (!await mayLeave()) return;
+    try { session = await request('logout', {}); login(); }
+    catch (error) { message(error.message); }
+  };
+  $('#reset').onclick = async () => {
+    if (busy || uploading || !await confirmAction('Reset local preview?', 'This removes all changes and uploaded files from this browser, including unsaved edits.', 'Reset')) return;
+    try { await preview.reset(); changed = false; location.reload(); }
+    catch (error) { message(error.message); }
+  };
+  for (const button of $$('nav button')) button.onclick = async () => {
+    if (!await mayLeave()) return;
+    tab = button.dataset.tab;
+    search = '';
+    showList();
+  };
+  $('.brand').onclick = event => {
+    if (!site) return;
+    event.preventDefault();
+    $('[data-tab="projects"]').click();
+  };
+
+  const demoNote = () => demo ? '<p class="demo-copy">Changes are saved in this browser only. Select View site to see your edits.</p>' : '';
+  const saveLabel = () => demo ? 'Save preview' : 'Publish';
+  const client = project => project.credits?.find(c => /^(kunde|client)$/i.test(c.label))?.value;
+  const pages = () => Object.keys(site.pages || {});
+  const pageName = key => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('-', ' ');
+
+  function showList(restore = false) {
+    changed = false;
+    $('#preview').href = '../';
+    document.title = pageName(tab) + ' · Atelier Lomann';
+    for (const button of $$('nav button')) {
+      if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    if (tab === 'pages') {
+      main.innerHTML = '<div class="toolbar"><h1>Pages<span class="count">' + pages().length + '</span></h1></div>' +
+        demoNote() + '<section>' + pages().map(key => '<button class="page" data-key="' + esc(key) + '">' +
+          esc(pageName(key)) + icon('arrow') + '</button>').join('') + '</section>';
+      for (const button of $$('.page', main)) button.onclick = () => editPage(button.dataset.key);
+    } else projects();
+    window.scrollTo(0, restore ? listY : 0);
+  }
+  function projects() {
+    main.innerHTML = '<div class="toolbar"><h1>Projects<span class="count"></span></h1>' +
+      '<div class="tools"><label class="search">' + icon('search') +
+      '<input type="search" placeholder="Search projects" aria-label="Search projects" value="' + esc(search) + '"></label>' +
+      '<button id="add" class="button primary">' + icon('plus') + 'New project</button></div></div>' +
+      demoNote() + '<div class="actions" hidden><p>Order changed</p><div class="buttons">' +
+      '<button id="cancel" class="button">Cancel</button><button id="order" class="button active">' + saveLabel() +
+      '</button></div></div><div class="row columns" aria-hidden="true"><span></span><span class="order">No.</span>' +
+      '<span>Preview</span><span>Project</span><span class="tags">Categories</span><span></span></div><div id="rows"></div>';
+    const rows = $('#rows');
+    const query = $('input[type="search"]');
+    const ordered = [...site.projects];
+    const position = i => String(i + 1).padStart(2, '0');
+    $('#add').onclick = async () => { if (await mayLeave()) editProject(-1); };
+    query.oninput = () => { search = query.value; render(); };
+    $('#order').onclick = () => { listY = scrollY; save({...site, projects:ordered}, 'Order published'); };
+    $('#cancel').onclick = () => { listY = scrollY; showList(true); };
+
+    function render() {
+      const term = search.trim().toLowerCase();
+      rows.innerHTML = ordered.map((project, index) => {
+        const {title, tags, year, credits} = project;
+        const details = [client(project), year, project.inGrid === false && 'Hidden'].filter(v => v && v !== title).join(' · ');
+        const haystack = [title, project.heading, project.description, ...tags, year, ...credits.map(c => c.value)].join(' ').toLowerCase();
+        if (term && !haystack.includes(term)) return '';
+        return '<div class="row" data-index="' + index + '">' +
+          '<button class="handle" aria-label="Reorder ' + esc(title) + '" title="Drag to reorder, or press ↑ or ↓" ' +
+          (term ? 'disabled' : '') + '>' + icon('handle') + '</button>' +
+          '<span class="order">' + position(index) + '</span>' +
+          '<span class="thumb"><img alt="" loading="lazy" decoding="async"></span>' +
+          '<button class="row-title">' + esc(title) + (details ? '<small>' + esc(details) + '</small>' : '') + '</button>' +
+          '<span class="tags">' + tags.map(tag => '<span>' + swatch(tag) + esc(tag) + '</span>').join('') + '</span>' +
+          icon('arrow') + '</div>';
+      }).join('');
+      $('.count').textContent = rows.children.length;
+      if (!rows.children.length) rows.innerHTML = '<p class="empty subtle">' + (term ? 'No matching projects.' : 'Add your first project to get started.') + '</p>';
+      for (const row of $$('.row', rows)) {
+        const index = Number(row.dataset.index);
+        const project = ordered[index];
+        const image = $('img', row);
+        const smallCover = project.coverSet?.original === project.image && project.coverSet?.[224];
+        const thumb = smallCover || project.image || project.gallery?.find(p => !p.video && !isMovie(p.src))?.src || project.hero || '';
+        if (thumb) source(thumb).then(url => { image.src = url; }).catch(() => image.hidden = true);
+        image.onerror = () => image.hidden = true;
+        if (project.animation) hoverPreview(row, project.animation);
+        $('.row-title', row).onclick = async () => {
+          if (await mayLeave()) editProject(site.projects.indexOf(project));
+        };
+        const handle = $('.handle', row);
+        handle.onpointerdown = event => drag(event, row, index, '#rows .row', move);
+        handle.onkeydown = event => {
+          if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          const to = index + (event.key === 'ArrowUp' ? -1 : 1);
+          if (move(index, to)) $('.handle', rows.children[to]).focus();
+        };
+      }
+    }
+    // Match the portfolio hover without starting every loop while scrolling.
+    function hoverPreview(row, path) {
+      let timer, loop;
+      row.onpointerenter = event => {
+        if (event.pointerType !== 'mouse' || event.buttons || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        timer = setTimeout(async () => {
+          const url = await source(path).catch(() => null);
+          if (!url || !row.isConnected || !row.matches(':hover')) return;
+          loop = document.createElement(isMovie(url) ? 'video' : 'img');
+          if (loop.tagName === 'VIDEO') loop.playsInline = loop.muted = loop.loop = loop.autoplay = true;
+          else loop.alt = '';
+          loop.onerror = () => loop?.remove();
+          loop.src = url;
+          $('.thumb', row).append(loop);
+        }, 180);
+      };
+      row.onpointerleave = () => {
+        clearTimeout(timer);
+        loop?.remove();
+        loop = null;
+      };
+    }
+    function move(from, to) {
+      if (to === from || to < 0 || to >= ordered.length) return false;
+      ordered.splice(to, 0, ordered.splice(from, 1)[0]);
+      changed = ordered.some((project, i) => project !== site.projects[i]);
+      $('.actions', main).hidden = !changed;
+      render();
+      return true;
+    }
+    render();
+  }
+
+  function drag(event, row, index, selector, move) {
+    if (uploading || event.button !== 0 || !event.isPrimary) return;
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    row.classList.add('dragging');
+    let target = index, indicator, frame, y = event.clientY;
+    function update() {
+      indicator?.classList.remove('before', 'after');
+      indicator = document.elementFromPoint(row.getBoundingClientRect().left + 15, y)?.closest(selector);
+      if (indicator) {
+        const box = indicator.getBoundingClientRect();
+        const after = y > box.top + box.height / 2;
+        target = Number(indicator.dataset.index) + Number(after);
+        if (target > index) target--;
+        if (target !== index) indicator.classList.add(after ? 'after' : 'before');
+      } else target = index;
+      const amount = y < 70 ? -12 : y > innerHeight - 70 ? 12 : 0;
+      if (amount) window.scrollBy(0, amount);
+      frame = requestAnimationFrame(update);
+    }
+    function stop() {
+      cancelAnimationFrame(frame);
+      row.classList.remove('dragging');
+      indicator?.classList.remove('before', 'after');
+      handle.onpointermove = handle.onpointercancel = handle.onpointerup = null;
+    }
+    handle.onpointermove = e => { y = e.clientY; };
+    handle.onpointerup = () => { stop(); move(index, target); };
+    handle.onpointercancel = stop;
+    update();
+  }
+
+  // Keep media paths relative to the site folder so FTP installs can move.
+  const isMovie = url => /\.(mp4|m4v|mov|webm)(?:[?#]|$)/i.test(url);
+  async function source(value) {
+    if (preview.isLocal(value)) return preview.resolve(value);
+    const url = new URL(value, preview.root);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Use a web link or a site path.');
+    return url.href;
+  }
+  async function sendFile(file, progress) {
+    if (!file.size) throw new Error('Choose a non-empty media file.');
+    if (file.size > (session?.maxFileBytes ?? maxSize)) throw new Error('Choose a file smaller than 1 GiB.');
+    if (demo) return preview.upload(file);
+    const bytes = session.maxUploadBytes;
+    if (!bytes) throw new Error('Uploads are disabled on this server.');
+    const total = Math.ceil(file.size / bytes);
+    const id = crypto.randomUUID().replaceAll('-', '');
+    for (let i = 0; i < total; i++) {
+      const data = new FormData();
+      data.append('file', file.slice(i * bytes, (i + 1) * bytes), file.name);
+      data.append('uploadId', id);
+      data.append('total', total);
+      data.append('index', i);
+      const result = await post('upload', data);
+      if (result.url) return result.url;
+      if (result.next !== i + 1) throw new Error('Upload interrupted. Please try again.');
+      progress(Math.round(result.next / total * 100));
+    }
+    throw new Error('Choose a non-empty media file.');
+  }
+  function dirty() {
+    changed = true;
+    refreshPublish();
+  }
+  function refreshPublish() {
+    const submit = $('#publish');
+    if (submit) submit.disabled = uploading > 0 || !changed;
+  }
+
+  function asset(container, data, key, label, {wide = false, motion = false, onUpdate} = {}) {
+    const node = document.createElement('div');
+    node.className = 'asset' + (wide ? ' wide' : '');
+    const extensions = motion ? mediaTypes : imageTypes;
+    node.innerHTML = '<div class="asset-label">' + esc(label) + '<button type="button" class="replace">Replace</button></div>' +
+      '<input type="file" accept="' + extensions + '" aria-label="Upload ' + esc(label) + '" hidden>' +
+      '<div class="asset-frame"></div><div class="asset-tools"><button type="button" class="link">Use link</button>' +
+      '<button type="button" class="remove">Remove</button></div><div class="url" hidden>' +
+      '<input aria-label="' + esc(label) + ' link" placeholder="https://…" autocomplete="off"></div>' +
+      '<div class="upload" role="status" hidden></div>';
+    container.append(node);
+    const drop = $('.asset-frame', node), picker = $('[type=file]', node);
+    const replace = $('.replace', node), remove = $('.remove', node);
+    const address = $('.url input', node), link = $('.link', node), progress = $('.upload', node);
+    const problem = () => { drop.innerHTML = '<span>Preview unavailable</span>'; };
+    async function render() {
+      const value = data[key];
+      replace.hidden = !value;
+      remove.hidden = !value || key === 'src';
+      link.textContent = value && !preview.isLocal(value) ? 'Edit link' : 'Use link';
+      address.value = preview.isLocal(value) ? '' : value || '';
+      address.setCustomValidity('');
+      drop.replaceChildren();
+      if (!value) {
+        drop.innerHTML = '<button type="button">' + icon('plus') + 'Upload or drop</button>';
+        $('button', drop).onclick = () => picker.click();
+        return;
+      }
+      try {
+        const url = await source(value);
+        if (value !== data[key]) return;
+        let media;
+        if (motion && (isMovie(url) || data.video === true)) {
+          media = document.createElement('video');
+          media.playsInline = true;
+          media.preload = 'metadata';
+          if (key === 'animation' && !matchMedia('(prefers-reduced-motion: reduce)').matches) media.muted = media.loop = media.autoplay = true;
+          else media.controls = true;
+          media.onloadedmetadata = () => {
+            if (key === 'src' && !data.ratio && media.videoHeight && drop.contains(media)) {
+              data.ratio = media.videoWidth / media.videoHeight;
+              const card = node.closest('.photo');
+              const thumb = card && $('#sheet [data-index="' + card.dataset.index + '"]');
+              if (thumb) thumb.style.aspectRatio = data.ratio;
+            }
+          };
+        } else {
+          media = document.createElement('img');
+          media.alt = label;
+          media.loading = 'lazy';
+        }
+        media.onerror = () => { if (drop.contains(media)) problem(); };
+        media.src = url;
+        drop.replaceChildren(media);
+      } catch { problem(); }
+    }
+    function update(value) {
+      data[key] = value;
+      onUpdate?.();
+      dirty();
+      render();
+    }
+    link.onclick = () => {
+      if (!address.checkValidity()) { address.reportValidity(); return; }
+      address.parentNode.hidden = !address.parentNode.hidden;
+      if (!address.parentNode.hidden) address.select();
+    };
+    address.oninput = () => {
+      const value = address.value.trim();
+      try {
+        const url = new URL(value, preview.root);
+        if (value && !['https:', 'http:'].includes(url.protocol)) throw new Error();
+        if (value && (/^(?:\/\/|.*\\)|(?:^|\/)\.\.(?:\/|$)/.test(value) || /^(?:www\.|player\.)?(?:vimeo\.com|youtube\.com|youtu\.be)$/i.test(url.hostname) || (!motion && isMovie(value)))) {
+          return address.setCustomValidity('Use a direct image link or site path.');
+        }
+        address.setCustomValidity('');
+      } catch { address.setCustomValidity('Use a web link or a site path.'); }
+    };
+    address.onchange = () => { if (address.reportValidity()) update(address.value.trim()); };
+    address.onkeydown = event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (address.reportValidity()) address.blur();
+      }
+    };
+    replace.onclick = () => picker.click();
+    remove.onclick = () => update('');
+    picker.onchange = () => receive(picker.files[0]);
+    drop.ondragover = event => { event.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = event => {
+      event.preventDefault();
+      drop.classList.remove('over');
+      receive(event.dataTransfer.files[0]);
+    };
+    async function receive(file) {
+      if (!file || node.inert) return;
+      picker.value = '';
+      if (!extensions.split(',').includes('.' + file.name.split('.').pop().toLowerCase())) {
+        return message(motion ? 'Choose a JPG, PNG, GIF, WebP, AVIF, MP4, WebM or MOV file.' : 'Choose a JPG, PNG, GIF, WebP or AVIF image.');
+      }
+      uploading++;
+      refreshPublish();
+      node.inert = true;
+      progress.hidden = false;
+      progress.textContent = 'Uploading…';
+      try {
+        const path = await sendFile(file, n => { progress.textContent = 'Uploading ' + n + '%'; });
+        update(path);
+        address.parentNode.hidden = true;
+      } catch (error) { message(error.message, 8000); }
+      finally {
+        node.inert = false;
+        progress.hidden = true;
+        uploading--;
+        refreshPublish();
+      }
+    }
+    render();
+    return update;
+  }
+
+  function editor(body, submit) {
+    listY = scrollY;
+    window.scrollTo(0, 0);
+    main.innerHTML = '<form id="edit"><div class="actions"><button type="button" class="back">' +
+      icon('back') + pageName(tab) + '</button><div class="buttons">' +
+      '<button type="submit" id="publish" class="button active" disabled>' + saveLabel() + '</button></div></div>' +
+      body + '</form>';
+    const form = $('#edit');
+    form.addEventListener('input', dirty);
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (changed && !busy && !uploading) submit(new FormData(form));
+    };
+    $('.back', form).onclick = async () => { if (await mayLeave()) showList(true); };
+    return form;
+  }
+  const field = (label, name, value, attrs = '') => '<label class="field"><span>' + esc(label) +
+    '</span><input name="' + esc(name) + '" value="' + esc(value) + '" ' + attrs + '></label>';
+  function uniqueId(title) {
+    const base = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+    let id = base, n = 2;
+    while (site.projects.some(p => p.id === id)) id = base + '-' + n++;
+    return id;
+  }
+  const layoutOf = photo => ({row:photo.row, width:photo.width, x:photo.x, offsetY:photo.offsetY});
+  const imageTypes = '.jpg,.jpeg,.png,.webp,.gif,.avif';
+  const mediaTypes = imageTypes + ',.mp4,.m4v,.webm,.mov';
+  const percent = number => Number((number * 100).toFixed(4));
+  const numbered = index => String(index + 1).padStart(2, '0');
+
+  function galleryEditor(form, photos, setCover) {
+    const list = $('#photos', form);
+    const sheet = $('#sheet', form);
+    const picker = $('#batch', form);
+    const drop = $('#drop', form);
+    const status = $('#batch-progress', form);
+    const sameRow = i => i > 0 && photos[i].row != null && photos[i].row === photos[i-1].row;
+    const nextRow = () => (photos.at(-1)?.row ?? photos.length) + 1;
+    let active = 0;
+
+    function select(index) {
+      active = index;
+      for (const card of list.children) card.classList.toggle('selected', Number(card.dataset.index) === index);
+      for (const thumb of sheet.querySelectorAll('button')) thumb.classList.toggle('selected', Number(thumb.dataset.index) === index);
+      const focus = sheet.querySelector('.selected');
+      if (focus && getComputedStyle(sheet).position === 'sticky') {
+        const box = focus.getBoundingClientRect(), view = sheet.getBoundingClientRect();
+        if (box.bottom < view.top || box.top > view.bottom) sheet.scrollTop += box.top - view.top - 12;
+      }
+    }
+    function drawSheet() {
+      sheet.replaceChildren();
+      const count = photos.length;
+      $('#gallery-count').textContent = count;
+      sheet.hidden = !count;
+      let row;
+      photos.forEach((photo, i) => {
+        if (!sameRow(i)) {
+          row = document.createElement('div');
+          row.className = 'sheet-row';
+          sheet.append(row);
+        }
+        const thumb = document.createElement('button');
+        const w = photo.width ?? 1, x = photo.x ?? 0;
+        thumb.type = 'button';
+        thumb.dataset.index = i;
+        thumb.setAttribute('aria-label', 'Edit gallery item ' + (i + 1) + (photo.alt ? ' · ' + photo.alt : ''));
+        thumb.style.gridArea = '1 / 1';
+        thumb.style.width = (100 * w) + '%';
+        thumb.style.marginLeft = (100 * x) + '%';
+        thumb.style.marginTop = (100 * (photo.offsetY || 0)) + '%';
+        thumb.style.aspectRatio = photo.ratio || 1.5;
+        thumb.classList.toggle('selected', active === i);
+        if (photo.video || isMovie(photo.src)) {
+          thumb.classList.add('film');
+          thumb.textContent = '▷';
+        } else if (photo.src) {
+          const img = document.createElement('img');
+          img.alt = '';
+          img.decoding = 'async';
+          img.loading = 'lazy';
+          img.onerror = () => img.remove();
+          img.onload = () => {
+            if (thumb.isConnected && !photo.ratio && img.naturalHeight) {
+              photo.ratio = img.naturalWidth / img.naturalHeight;
+              thumb.style.aspectRatio = photo.ratio;
+            }
+          };
+          source(photo.src).then(url => { if (thumb.isConnected) img.src = url; }).catch(() => img.remove());
+          thumb.append(img);
+        }
+        thumb.onclick = () => {
+          select(i);
+          list.children[i].scrollIntoView({block:'center'});
+          $('input[name="alt"]', list.children[i]).focus({preventScroll:true});
+        };
+        row.append(thumb);
+      });
+    }
+
+    // Moving photographs keeps the layout slots in place, including imported
+    // offsets and widths. The caption, ratio and metadata travel with each file.
+    function move(index, to) {
+      if (uploading || to < 0 || to >= photos.length || index === to) return;
+      const slots = photos.map(layoutOf);
+      photos.splice(to, 0, photos.splice(index, 1)[0]);
+      photos.forEach((photo, i) => Object.assign(photo, slots[i]));
+      render(to);
+      $('.photo-handle', list.children[to]).focus();
+      dirty();
+    }
+
+    function setJoined(index, joined) {
+      // Reflow only the rows touched by a join or split.
+      const groups = [];
+      photos.forEach((photo, i) => {
+        if (!(i === index ? joined : sameRow(i))) groups.push([]);
+        groups.at(-1).push(photo);
+      });
+      const affected = [photos[index], photos[index - 1]];
+      groups.forEach((group, n) => {
+        const resize = group.some(photo => affected.includes(photo));
+        const gap = Math.min(.02, .2 / group.length);
+        const width = (1 - gap * (group.length - 1)) / group.length;
+        group.forEach((photo, i) => {
+          photo.row = n + 1;
+          if (resize) Object.assign(photo, {width, x:i * (width + gap), offsetY:0});
+        });
+      });
+      render(index);
+      $('input[name=paired]', list.children[index]).focus({preventScroll:true});
+      dirty();
+    }
+
+    function render(index = active) {
+      active = Math.max(0, Math.min(index, photos.length - 1));
+      list.replaceChildren();
+      photos.forEach((photo, i) => {
+        const card = document.createElement('div');
+        card.className = 'photo' + (active === i ? ' selected' : '');
+        card.dataset.index = i;
+        card.innerHTML =
+          '<div class="photo-bar"><button type="button" class="photo-handle handle" aria-label="Reorder photo ' + (i + 1) +
+          '" title="Drag to reorder, or press ↑ or ↓">' + icon('handle') + numbered(i) + '</button>' +
+          '<button type="button" class="earlier" aria-label="Move photo up"' + (!i ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="later" aria-label="Move photo down"' + (i === photos.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="remove-section">Remove photo</button></div>' +
+          '<div class="photo-body"><div class="photo-media"></div><div class="photo-settings">' +
+          field('Alternative text', 'alt', photo.alt, 'placeholder="Describe the image"') +
+          '<label class="check"' + (i === 0 ? ' hidden' : '') + '><input type="checkbox" name="paired"' +
+          (sameRow(i) ? ' checked' : '') + '>Next to previous photo</label>' +
+          '<div class="two">' + field('Width %','width',percent(photo.width ?? 1),'type="number" min="0.001" max="100" step="any" required') +
+          field('Left %','offset',percent(photo.x ?? 0),'type="number" min="0" max="99.999" step="any" required') +
+          '</div><div class="alignments"><button type="button" data-position="left">Left</button>' +
+          '<button type="button" data-position="center">Centre</button><button type="button" data-position="right">Right</button>' +
+          '<button type="button" data-position="full">Full</button></div></div></div>';
+        list.append(card);
+        const useCover = document.createElement('button');
+        useCover.hidden = !!photo.video || isMovie(photo.src);
+        asset($('.photo-media', card), photo, 'src', 'Image or video', {motion:true, onUpdate: () => {
+          delete photo.ratio;
+          photo.video = isMovie(photo.src);
+          useCover.hidden = photo.video;
+          drawSheet();
+        }});
+        useCover.type = 'button';
+        useCover.textContent = 'Use as cover';
+        useCover.className = 'use-cover';
+        useCover.onclick = () => {
+          if (uploading) return;
+          if (!photo.src) return message('Add a photo first.');
+          setCover(photo.src);
+          message('Cover changed. Save to keep the new cover.');
+        };
+        $('.asset-tools', card).append(useCover);
+        card.onfocusin = () => select(i);
+        const handle = $('.photo-handle', card);
+        handle.onpointerdown = e => drag(e, card, i, '#photos .photo', move);
+        handle.onkeydown = e => {
+          if (!['ArrowUp','ArrowDown'].includes(e.key)) return;
+          e.preventDefault();
+          move(i, i + (e.key === 'ArrowUp' ? -1 : 1));
+        };
+        $('.earlier', card).onclick = () => move(i, i - 1);
+        $('.later', card).onclick = () => move(i, i + 1);
+        $('.remove-section', card).onclick = async () => {
+          if (uploading || (photo.src && !await confirmAction('Remove item ' + (i + 1) + '?', 'This removes it from the gallery when you save.', 'Remove'))) return;
+          const row = photo.row;
+          photos.splice(i, 1);
+          const rest = row != null ? photos.filter(p => p.row === row) : [];
+          if (rest.length === 1) Object.assign(rest[0], {width:1, x:0});
+          render(i);
+          dirty();
+        };
+        const alt = $('[name=alt]', card);
+        alt.oninput = () => { photo.alt = alt.value; };
+        $('[name=paired]', card).onchange = e => {
+          if (uploading) e.target.checked = sameRow(i);
+          else setJoined(i, e.target.checked);
+        };
+        const width = $('[name=width]', card);
+        const offset = $('[name=offset]', card);
+        function updateLayout() {
+          const w = width.valueAsNumber / 100;
+          const x = offset.valueAsNumber / 100;
+          offset.setCustomValidity(w + x > 1.000001 ? 'Left margin and width must total 100% or less.' : '');
+          if (!width.validity.valid || !offset.validity.valid) return;
+          photo.width = Math.min(w, 1 - x);
+          photo.x = x;
+          const thumb = sheet.querySelector('[data-index="' + i + '"]');
+          thumb.style.width = (photo.width * 100) + '%';
+          thumb.style.marginLeft = (photo.x * 100) + '%';
+        }
+        width.oninput = offset.oninput = updateLayout;
+        for (const button of $$('[data-position]', card)) button.onclick = () => {
+          const position = button.dataset.position;
+          const left = sameRow(i) ? percent((photos[i - 1].x || 0) + photos[i - 1].width + .02) : 0;
+          const right = i + 1 < photos.length && sameRow(i + 1) ? percent(photos[i + 1].x - .02) : 100;
+          const available = right - left;
+          if (available <= 0) return message('Split this row or adjust the width of its neighbours first.');
+          if (position === 'full') width.value = available;
+          else if (width.valueAsNumber === 100) width.value = Math.min(available, position === 'center' ? 66 : 49);
+          else if (!(width.valueAsNumber <= available)) width.value = available;
+          const space = available - width.valueAsNumber;
+          offset.value = left + (position === 'right' ? space : position === 'center' ? space / 2 : 0);
+          updateLayout();
+          dirty();
+        };
+      });
+      drawSheet();
+    }
+
+    async function addFiles(files) {
+      if (busy || uploading || !files.length) return;
+      const incoming = Array.from(files);
+      picker.value = '';
+      if (incoming.some(f => !mediaTypes.split(',').includes('.' + f.name.split('.').pop().toLowerCase()))) {
+        return message('Choose JPG, PNG, GIF, WebP, AVIF, MP4, WebM or MOV files.');
+      }
+      uploading++;
+      refreshPublish();
+      drop.inert = list.inert = true;
+      status.hidden = false;
+      const first = photos.length;
+      const failed = [];
+      for (const [i, file] of incoming.entries()) {
+        const caption = 'Uploading ' + (i + 1) + ' of ' + incoming.length;
+        status.textContent = caption;
+        try {
+          const src = await sendFile(file, n => { status.textContent = caption + ' · ' + n + '%'; });
+          const photo = {src, alt:'', width:1, x:0, row:nextRow()};
+          if (isMovie(src)) photo.video = true;
+          else if (typeof createImageBitmap === 'function') {
+            const bitmap = await createImageBitmap(file).catch(() => null);
+            if (bitmap) { photo.ratio = bitmap.width / bitmap.height; bitmap.close(); }
+          }
+          photos.push(photo);
+          dirty();
+        } catch (error) { failed.push(file.name + ' · ' + error.message); }
+      }
+      uploading--;
+      refreshPublish();
+      drop.inert = list.inert = false;
+      status.hidden = true;
+      if (photos.length > first) render(first);
+      if (failed.length) message(failed.join(' · '), 8500);
+    }
+    picker.onchange = () => addFiles(picker.files);
+    drop.onclick = () => picker.click();
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      addFiles(e.dataTransfer.files);
+    };
+    $('#add-link').onclick = () => {
+      if (uploading) return;
+      photos.push({src:'', alt:'', width:1, x:0, row:nextRow()});
+      render(photos.length - 1);
+      const card = list.lastElementChild;
+      $('.link', card).click();
+      card.scrollIntoView({block:'center'});
+      dirty();
+    };
+    render();
+    return () => {
+      const index = photos.findIndex(photo => !photo.src);
+      if (index < 0) return true;
+      message('Choose a file or link for photo ' + (index + 1) + ', or remove it.');
+      list.children[index].scrollIntoView({block:'center'});
+      return false;
+    };
+  }
+
+  function editProject(index) {
+    const fresh = index === -1;
+    const item = fresh ? {
+      title:'', image:'', animation:'', hero:'', symbol:'', symbolWidth:183.8, heading:'', description:'', gallery:[], tags:[],
+      credits:[{label:'Kunde',value:''}], year:String(new Date().getFullYear()), inGrid:true
+    } : clone(site.projects[index]);
+    item.gallery ??= [];
+    const count = site.projects.length + Number(fresh);
+    document.title = (fresh ? 'New project' : item.title) + ' · Atelier Lomann';
+    const form = editor(
+      '<input name="title" class="title" aria-label="Project title" placeholder="Project title" required pattern=".*\\S.*" value="' + esc(item.title) + '">' +
+      '<div class="form-grid"><div>' +
+      '<p class="caption" id="categories">Categories</p><div class="choices" role="group" aria-labelledby="categories">' +
+      site.tags.map(tag => '<label><input type="checkbox" name="tag" value="' + esc(tag) + '"' + (item.tags.includes(tag) ? ' checked' : '') +
+        '><span>' + swatch(tag) + esc(tag) + '</span></label>').join('') + '</div>' +
+      '<div class="two">' + field('Year', 'year', item.year, 'inputmode="numeric"') +
+      field('Position', 'position', fresh ? 1 : index + 1, 'type="number" min="1" max="' + count + '" required') + '</div>' +
+      '<div class="block"><p class="caption">Credits</p><div id="credits"></div>' +
+      '<button type="button" class="text-add" id="add-credit">' + icon('plus') + 'Add credit</button></div>' +
+      '<label class="check"><input type="checkbox" name="inGrid"' + (item.inGrid !== false ? ' checked' : '') + '>Show in portfolio</label></div>' +
+      '<div><div class="asset-grid" id="media"></div>' +
+      '<p class="hint">Leave the cover empty to use the first gallery photo.</p></div></div>' +
+      '<div class="form-grid story"><div><label class="field"><span>Heading</span><textarea name="heading" rows="2">' + esc(item.heading) + '</textarea></label>' +
+      field('Website', 'external', item.external, 'type="url" pattern="https?://.+" placeholder="https://…"') + '</div>' +
+      '<label class="field"><span>Description</span><textarea name="description" rows="5">' + esc(item.description) + '</textarea></label></div>' +
+      '<section id="gallery"><div class="gallery-heading"><h2>Gallery<span class="count" id="gallery-count"></span></h2>' +
+      '<button type="button" class="text-add" id="add-link">' + icon('plus') + 'Add by link</button></div>' +
+      '<input type="file" multiple id="batch" accept="' + mediaTypes + '" hidden>' +
+      '<button type="button" id="drop">' + icon('plus') + 'Add images and videos or drop them here</button>' +
+      '<p class="hint" id="batch-progress" role="status" hidden></p>' +
+      '<div class="gallery-grid"><div id="photos"></div><aside id="sheet" aria-label="Gallery layout"></aside></div></section>' +
+      (fresh ? '' : '<button type="button" class="danger" id="delete">Delete project</button>'),
+      fields => {
+        if (!validGallery()) return;
+        const title = fields.get('title').trim();
+        const tags = fields.getAll('tag');
+        const credits = $$('.credit', form).map(row => ({
+          ...item.credits[Number(row.dataset.original)],
+          label:$('.role', row).value.trim(), value:$('.value', row).value.trim()
+        })).filter(c => c.value);
+        if (credits.some(c => !c.label)) return message('Enter a role for each credit.');
+        const next = {...item, title, id:item.id || uniqueId(title), year:fields.get('year').trim(),
+          tags:[...item.tags.filter(tag => tags.includes(tag)), ...tags.filter(tag => !item.tags.includes(tag))],
+          heading:fields.get('heading').trim(), description:fields.get('description').trim(), external:fields.get('external').trim(),
+          symbolWidth:Number(fields.get('symbolWidth')),
+          credits, inGrid:fields.has('inGrid')};
+        const generated = [
+          ['Type', next.tags.map(tag => '• ' + tag.toUpperCase()).join(' '), item.tags.join() !== next.tags.join()],
+          ['Jahr', next.year, item.year !== next.year]
+        ];
+        for (const [label,value,modified] of generated) {
+          const original = item.credits.find(c => c.label === label);
+          if (value && (fresh || original || modified)) {
+            const index = original ? item.credits.indexOf(original) : credits.length;
+            credits.splice(index, 0, {...original, label, value:original && !modified ? original.value : value});
+          }
+        }
+        const projects = [...site.projects];
+        if (!fresh) projects.splice(index, 1);
+        projects.splice(Number(fields.get('position')) - 1, 0, next);
+        search = '';
+        if (fresh) listY = 0;
+        save({...site, projects}, 'Project published');
+      });
+    const container = $('#media');
+    const setCover = asset(container, item, 'image', 'Cover', {onUpdate: () => {
+      if (item.coverSet?.original !== item.image) delete item.coverSet;
+    }});
+    asset(container, item, 'animation', 'Hover image or loop', {motion:true});
+    asset(container, item, 'hero', 'Opening image');
+    asset(container, item, 'symbol', 'Project symbol');
+    container.insertAdjacentHTML('beforeend', '<p class="hint">For the symbol, upload a transparent PNG or link an SVG.</p>' +
+      field('Symbol width at 1280 px', 'symbolWidth', item.symbolWidth ?? 183.8, 'type="number" min="1" max="1280" step="any" required'));
+    const validGallery = galleryEditor(form, item.gallery, setCover);
+    function addCredit(credit, original = -1) {
+      const row = document.createElement('div');
+      row.className = 'credit';
+      row.dataset.original = original;
+      row.innerHTML = '<input class="role" aria-label="Credit role" placeholder="Role" value="' + esc(credit.label) + '">' +
+        '<input class="value" aria-label="Credit name" placeholder="Name" value="' + esc(credit.value) + '">' +
+        '<button type="button" aria-label="Remove credit">' + icon('close') + '</button>';
+      $('button', row).onclick = () => { row.remove(); dirty(); };
+      $('#credits').append(row);
+      if (original < 0) { dirty(); $('input', row).focus(); }
+    }
+    item.credits.forEach((credit, i) => {
+      if (!['Type', 'Jahr'].includes(credit.label)) addCredit(credit, i);
+    });
+    $('#add-credit').onclick = () => addCredit({label:'',value:''});
+    if (fresh) $('.title').focus();
+    else {
+      $('#preview').href = '../?project=' + encodeURIComponent(item.id);
+      $('#delete').onclick = async () => {
+        if (busy || uploading || !await confirmAction('Delete project?', '“' + site.projects[index].title + '” will be removed from ' +
+          (demo ? 'this browser’s preview.' : 'the published site.'), 'Delete project')) return;
+        save({...site, projects:site.projects.filter((_, i) => i !== index)}, 'Project deleted');
+      };
+    }
+  }
+
+  function editPage(key) {
+    const sections = clone(site.pages[key]);
+    document.title = pageName(key) + ' · Atelier Lomann';
+    $('#preview').href = key === 'home' ? '../' : '../?page=' + encodeURIComponent(key);
+    const form = editor('<h1 class="form-heading">' + esc(pageName(key)) + '</h1><section id="sections"></section>' +
+      '<div class="add-sections"><button type="button" class="text-add" id="add-section">' + icon('plus') +
+      (key === 'home' ? 'Add slide' : key === 'services' ? 'Add service' : 'Add section') + '</button>' +
+      (key === 'about' ? '<button type="button" class="text-add" id="add-member">' + icon('plus') + 'Add team member</button>' : '') + '</div>',
+      () => save({...site, pages:{...site.pages, [key]:sections}}, 'Page published'));
+    const blocks = $('#sections');
+    function render() {
+      blocks.replaceChildren();
+      sections.forEach((section, i) => {
+        const block = document.createElement('div');
+        block.className = 'form-grid page-section';
+        const body = document.createElement('div'), media = document.createElement('div');
+        media.className = 'asset-grid';
+        block.append(body, media);
+        blocks.append(block);
+        body.innerHTML = '<div class="photo-bar"><span>' + numbered(i) + ' ' + esc(section.type) + '</span>' +
+          '<button type="button" class="earlier" aria-label="Move section up"' + (!i ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="later" aria-label="Move section down"' + (i === sections.length-1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="remove-section">Remove section</button></div>' +
+          field('Heading', 'heading', section.title) + '<label class="field"><span>Text</span>' +
+          '<textarea rows="6">' + esc(section.text) + '</textarea></label>';
+        const heading = $('input[name=heading]', body);
+        const text = $('textarea', body);
+        heading.oninput = e => { section.title = e.target.value; };
+        text.oninput = e => { section.text = e.target.value; };
+        if (key === 'home') {
+          heading.closest('label').remove();
+          text.closest('label').remove();
+          block.classList.add('home-slide');
+          asset(media, section, 'image', 'Desktop image');
+          asset(media, section, 'mobileImage', 'Phone image');
+        } else {
+          if (section.type === 'member') {
+            heading.previousElementSibling.textContent = 'Name';
+            const contact = (section.text || '').split('\n');
+            text.closest('label').remove();
+            body.insertAdjacentHTML('beforeend',
+              field('Email', 'email', contact[0]?.replace(/^\(E\)\s*/, ''), 'type="email"') +
+              field('Phone', 'phone', contact[1]?.replace(/^\(T\)\s*/, ''), 'type="tel"'));
+            const email = $('[name=email]', body), phone = $('[name=phone]', body);
+            email.oninput = phone.oninput = () => {
+              section.text = ['(E) ' + email.value.trim(), '(T) ' + phone.value.trim(), ...contact.slice(2)].join('\n');
+            };
+          }
+          if (section.type === 'team') {
+            text.closest('label').remove();
+            media.remove();
+          } else if (section.type === 'text' && !section.image) {
+            heading.closest('label').remove();
+            media.remove();
+          } else {
+            asset(media, section, 'image', section.type === 'member' ? 'Portrait' : 'Image', {wide:true});
+          }
+          if (key === 'services') {
+            body.insertAdjacentHTML('beforeend', '<label class="field"><span>Projects category</span><select name="category">' +
+              site.tags.map(tag => '<option' + (section.tag === tag ? ' selected' : '') + '>' + esc(tag) + '</option>').join('') +
+              '</select></label><label class="field"><span>Projects link text</span><textarea rows="2" name="linkText">' +
+              esc(section.linkText) + '</textarea></label>');
+            $('select', body).onchange = e => { section.tag = e.target.value; };
+            $('[name=linkText]', body).oninput = e => { section.linkText = e.target.value; };
+          }
+        }
+        $('.remove-section', body).onclick = async () => {
+          if (uploading || !await confirmAction('Remove section?', 'This change takes effect when you save.', 'Remove')) return;
+          sections.splice(i, 1);
+          dirty();
+          render();
+        };
+        const move = to => {
+          if (uploading || to < 0 || to >= sections.length) return;
+          sections.splice(to, 0, sections.splice(i, 1)[0]);
+          dirty();
+          render();
+          $('input:not([hidden]),textarea,.photo-bar button:enabled', blocks.children[to]).focus();
+        };
+        $('.earlier', body).onclick = () => move(i - 1);
+        $('.later', body).onclick = () => move(i + 1);
+      });
+    }
+    render();
+    function appendSection(section) {
+      if (uploading) return;
+      sections.push(section);
+      render();
+      dirty();
+      const block = blocks.lastElementChild;
+      ($('input[name=heading],textarea,.asset-frame button', block) || $('.remove-section', block)).focus();
+    }
+    $('#add-section', form).onclick = () => {
+      if (key === 'home') appendSection({type:'slide', image:'', mobileImage:''});
+      else if (key === 'services') appendSection({type:'service', title:'', text:'', image:'', tag:site.tags[0], linkText:''});
+      else appendSection({type:'text',text:''});
+    };
+    if (key === 'about') $('#add-member', form).onclick = () => appendSection({type:'member', title:'', text:'', image:''});
+  }
+
+  // A demo upload has no remote URL. Include its bytes beside the portable
+  // site.json so a browser-only export never contains broken IndexedDB links.
+  async function exportContent() {
+    const files = new Map();
+    const raw = JSON.stringify(site, (_, value) => {
+      if (!preview.isLocal(value)) return value;
+      const path = 'media/uploads/' + value.slice(4).split('/')[0] + '.' + value.split('.').pop().toLowerCase();
+      files.set(value, path);
+      return path;
+    }, 2);
+    const json = new Blob([raw + '\n'], {type:'application/json'});
+    if (!files.size) return download(json, 'site.json');
+    message('Preparing export…', 0);
+    const entries = [['content/site.json', json]];
+    for (const [id, path] of files) {
+      const file = await preview.file(id);
+      if (!file) throw new Error('A local file is missing. Replace it before exporting.');
+      entries.push([path, file]);
+    }
+    download(await zip(entries), 'atelier-lomann-content.zip');
+    message('Export ready');
+  }
+  async function zip(entries) {
+    // ZIP32, store only. Read in chunks so films never need to fit in memory.
+    const table = Uint32Array.from({length:256}, (_, c) => {
+      for (let i = 0; i < 8; i++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      return c;
+    });
+    const u16 = n => Uint8Array.of(n, n >>> 8);
+    const u32 = n => Uint8Array.of(n, n >>> 8, n >>> 16, n >>> 24);
+    let offset = 0;
+    const output = [], directory = [];
+    for (const [name, file] of entries) {
+      if (file.size + offset > 0xffffffff - 1048576) throw new Error('This export exceeds the 4 GB ZIP limit.');
+      let crc = -1;
+      const reader = file.stream().getReader();
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        for (const byte of value) crc = (crc >>> 8) ^ table[(byte ^ crc) & 255];
+      }
+      const path = new TextEncoder().encode(name);
+      const info = [u16(20), u16(2048), u16(0), u16(0), u16(33), u32(~crc), u32(file.size),
+        u32(file.size), u16(path.length), u16(0)];
+      output.push(u32(0x04034b50), ...info, path, file);
+      directory.push(u32(0x02014b50), u16(20), ...info, u16(0), u16(0), u16(0), u32(0), u32(offset), path);
+      offset += 30 + path.length + file.size;
+    }
+    const center = new Blob(directory);
+    return new Blob([...output, center, u32(0x06054b50), u32(0), u16(entries.length), u16(entries.length),
+      u32(center.size), u32(offset), u16(0)], {type:'application/zip'});
+  }
+  function download(file, name) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
+  $('#export').onclick = async () => {
+    if (changed || busy || uploading) return message('Save your changes before exporting.');
+    try { await exportContent(); }
+    catch (error) { message(error.message, 8000); }
+  };
+  boot();
+})();

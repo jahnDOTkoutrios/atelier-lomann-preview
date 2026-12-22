@@ -1,0 +1,7 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="32" cy="32" r="32" fill="#F5F5F5"/>
+<line x1="51.0645" y1="22.5327" x2="14.6903" y2="22.5327" stroke="black"/>
+<circle cx="26.7542" cy="22.5574" r="3.67213" fill="black"/>
+<line x1="14.6855" y1="40.418" x2="51.0597" y2="40.418" stroke="black"/>
+<circle cx="38.9958" cy="40.3935" r="3.67213" transform="rotate(-180 38.9958 40.3935)" fill="black"/>
+</svg>

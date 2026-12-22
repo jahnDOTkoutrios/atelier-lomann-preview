@@ -1,0 +1,6 @@
+<svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="25" cy="25" r="25" fill="black"/>
+<path d="M33.659 35.8618H16.2446C15.0964 35.8618 14.1396 34.9049 14.1396 33.7567V16.2466C14.1396 15.0984 15.0964 14.1416 16.2446 14.1416H33.7547C34.9029 14.1416 35.8597 15.0984 35.8597 16.2466V33.7567C35.8597 34.9049 34.9029 35.8618 33.659 35.8618Z" fill="black" stroke="white" stroke-miterlimit="10"/>
+<path d="M14.1396 24.9531H35.8597" stroke="white" stroke-miterlimit="10"/>
+<path d="M25.0475 35.8618V14.1416" stroke="white" stroke-miterlimit="10"/>
+</svg>

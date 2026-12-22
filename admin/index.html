@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>Editor · Atelier Lomann</title>
+  <link rel="stylesheet" href="./editor.css?v=c39f6d31a8c9">
+  <script defer src="./demo.js?v=c463b3c17c0d"></script>
+  <script defer src="./editor.js?v=48836fb10d4e"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="plus" viewBox="0 0 20 20"><path d="M10 2v16M2 10h16"/></symbol>
+    <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6.1"/><path d="m13 13 5 5"/></symbol>
+    <symbol id="external" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10h15M10 3l7 7-7 7"/></symbol>
+    <symbol id="back" viewBox="0 0 20 20"><path d="M18 10H3M10 3l-7 7 7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4"/></symbol>
+    <symbol id="handle" viewBox="0 0 20 20"><path d="M7 4h.1M13 4h.1M7 10h.1M13 10h.1M7 16h.1M13 16h.1" stroke-linecap="round" stroke-width="3"/></symbol>
+    <symbol id="more" viewBox="0 0 20 20"><path d="M3 10h.1M10 10h.1M17 10h.1" stroke-linecap="round" stroke-width="3.3"/></symbol>
+    <symbol id="check" viewBox="0 0 20 20"><path d="m2 10 5 5 11-11"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="./">Atelier Lomann</a>
+      <nav aria-label="Editor" hidden>
+        <button data-tab="projects">Projects</button>
+        <button data-tab="pages">Pages</button>
+      </nav>
+      <div class="utilities">
+        <span id="demo-badge" hidden>Local preview</span>
+        <a href="../" id="preview" target="_blank" rel="noopener">View site<svg aria-hidden="true"><use href="#external"/></svg></a>
+        <details id="more-actions" hidden>
+          <summary aria-label="More options"><svg aria-hidden="true"><use href="#more"/></svg></summary>
+          <div>
+            <button id="export">Export content</button>
+            <button id="reset" hidden>Reset local preview</button>
+            <button id="logout" hidden>Sign out</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" tabindex="-1"><p class="subtle">Loading editor…</p></main>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2></h2>
+      <p></p>
+      <div class="buttons">
+        <button class="button" value="no" autofocus>Cancel</button>
+        <button class="button primary" value="yes"></button>
+      </div>
+    </form>
+  </dialog>
+  <noscript>Enable JavaScript to use the editor.</noscript>
+</body>
+</html>

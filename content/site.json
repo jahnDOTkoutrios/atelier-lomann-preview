@@ -1,0 +1,2252 @@
+{
+  "tags": [
+    "Produkt",
+    "Grafik",
+    "Szenografie"
+  ],
+  "projects": [
+    {
+      "id": "seria-grischuna",
+      "title": "Seria Grischuna",
+      "tags": [
+        "Produkt"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "GRAUBÜNDEN VIVONDA"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "SERIA GRISCHUNA – MÖBEL SERIE FÜR GRAUBÜNDEN VIVONDA.",
+      "description": "Die Möbel Serie «Seria Grischuna» ist inspiriert von Einfachheit und Pragmatik von traditionellem Handwerk. Die Möbel sind sogleich Schlicht und Massiv. Die Serie wird durch ein eigenens Branding und Packaging ergänzt.",
+      "image": "assets/images/d78cadda9636f9d8.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/af0a68b45b094677.png",
+      "symbol": "assets/images/b707fc2b1aac0937.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/93d6fd609d93233a.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7141929619529931,
+          "row": 1
+        },
+        {
+          "src": "assets/images/1ff6a82e748f98d9.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.9989947222920332,
+          "row": 2
+        },
+        {
+          "src": "assets/images/4e4fa29e8992e09b.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 1.0,
+          "row": 2
+        },
+        {
+          "src": "assets/images/ae656fef51c6ba86.svg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.90625,
+          "ratio": 5.785536159600998,
+          "row": 3
+        },
+        {
+          "src": "assets/images/7a3b510781942429.png",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.8096569998527897,
+          "row": 4
+        },
+        {
+          "src": "assets/images/8e2de16dac062d25.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.6362795002313744,
+          "row": 5
+        },
+        {
+          "src": "assets/images/0340cc2a68cfc6dd.svg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 0.707043756670224,
+          "row": 5
+        },
+        {
+          "src": "assets/images/12bcacaea38364f7.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.3984298331697744,
+          "row": 6
+        },
+        {
+          "src": "assets/images/70e7296fc3524ec5.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 2.0125786163522013,
+          "row": 7
+        },
+        {
+          "src": "assets/images/d94c69b5821d6f1e.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 1.3991350801322817,
+          "row": 8
+        },
+        {
+          "src": "assets/images/d3919a3a61a3ce79.webp",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.3984298331697744,
+          "row": 9
+        },
+        {
+          "src": "assets/images/16cf48ef175c9b19.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7997673404100625,
+          "row": 10
+        }
+      ],
+      "homeBox": {
+        "x": 60,
+        "y": 4548.9,
+        "width": 397.5,
+        "height": 539.4
+      },
+      "indexOrder": 7,
+      "coverSet": {
+        "original": "assets/images/d78cadda9636f9d8.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/d78cadda9636f9d8-224.webp",
+        "512": "assets/responsive/d78cadda9636f9d8-512.webp",
+        "768": "assets/responsive/d78cadda9636f9d8-768.webp"
+      },
+      "gridOrder": 16,
+      "mobileOrder": 0
+    },
+    {
+      "id": "warehouse",
+      "title": "Warehouse",
+      "tags": [
+        "Szenografie"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "SCHWEPPES"
+        },
+        {
+          "label": "Type",
+          "value": "• SZENOGRAFIE"
+        },
+        {
+          "label": "Jahr",
+          "value": "2018"
+        }
+      ],
+      "year": "2018",
+      "heading": "WAREHOUSE –\nINSTALLATION.",
+      "description": "Für einen Pop-Up Event an der Bahnhofstrasse spannte Atelier Lomann mit Hauptsponsor Schweppes zusammen und errichtete Installationen in der dreistöckigen Fläche. Primär wurde mit Baumaterial gearbeitet, das vom vorangehenden Schuhgeschäft Vögele zurückblieb. Jede Installation griff den provisorischen Zweck des Raumes auf, in dem sie gezeigt wurde. Mit Spritzguss umrahmt und verbunden, imitierten die Werke Modelbaukästen, wodurch die Installationen mit der industriellen Konnotation eines Warenhauses verwoben wurden.",
+      "image": "assets/images/503250bf938aece1.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/81da71cfc288443e.jpg",
+      "symbol": "assets/images/d2c8d4c85d706a34.svg",
+      "symbolWidth": 412.5,
+      "gallery": [
+        {
+          "src": "assets/images/5e436d35ce7336ff.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7140075295339479,
+          "row": 1
+        },
+        {
+          "src": "assets/images/881ca05dd3ca9528.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.4143646408839778,
+          "row": 2
+        },
+        {
+          "src": "assets/images/b5fa6f6ae5fbf74f.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 0.7138694638694639,
+          "row": 3
+        },
+        {
+          "src": "assets/images/e5c2dadc64c48fbe.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.19140625,
+          "ratio": 0.7140775284173709,
+          "row": 3
+        },
+        {
+          "src": "assets/images/ca3c2a75e09b63c8.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.19140625,
+          "ratio": 0.7138694638694639,
+          "row": 3
+        },
+        {
+          "src": "assets/images/0ab5548854c43559.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.7143784907130797,
+          "row": 4
+        },
+        {
+          "src": "assets/images/ea56f47fd1141563.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.7141929619529931,
+          "row": 4
+        }
+      ],
+      "homeBox": {
+        "x": 517.5,
+        "y": 4548.9,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 2,
+      "coverSet": {
+        "original": "assets/images/503250bf938aece1.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/503250bf938aece1-224.webp",
+        "512": "assets/responsive/503250bf938aece1-512.webp",
+        "768": "assets/responsive/503250bf938aece1-768.webp"
+      },
+      "gridOrder": 8,
+      "mobileOrder": 2
+    },
+    {
+      "id": "tonverein",
+      "title": "Tonverein",
+      "tags": [
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "TONVEREION"
+        },
+        {
+          "label": "Type",
+          "value": "• GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2024"
+        }
+      ],
+      "year": "2024",
+      "heading": "TONVEREIN – BRANDING UND WEB DESIGN.",
+      "description": "Für die Tönler Juls und Kurt haben wir ein Branding erstellt, welches Vintage Sport-Design mit modernem Touch mixt.",
+      "image": "assets/images/def74dbea96b2c9b.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/4dd61b44023da540.webp",
+      "symbol": "assets/images/21bfe9799ce60bd0.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/9c6ad541bc03609e.png",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.8,
+          "row": 1
+        },
+        {
+          "src": "assets/images/3262e86f6187c555.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7999597504528074,
+          "row": 2
+        },
+        {
+          "src": "assets/images/db75bb7c99031f2c.png",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 1.0,
+          "row": 2,
+          "offsetY": 0.038828125
+        },
+        {
+          "src": "assets/images/a6f050f37545ee84.svg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.90625,
+          "ratio": 5.566218809980806,
+          "row": 3
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2024/04/1.mp4",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.8,
+          "row": 4,
+          "video": true
+        },
+        {
+          "src": "assets/films/c2e39abe0722db64.mp4",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.5624872161996318,
+          "row": 4,
+          "video": true
+        },
+        {
+          "src": "assets/images/8d5f083d324dc1fc.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 1.0,
+          "row": 5
+        },
+        {
+          "src": "assets/images/18c983cdc2d4ad85.png",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.19140625,
+          "ratio": 1.0,
+          "row": 5
+        },
+        {
+          "src": "assets/images/b1e81419e10bc154.png",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.19140625,
+          "ratio": 1.0,
+          "row": 5
+        }
+      ],
+      "homeBox": {
+        "x": 365,
+        "y": 5351.4,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 16,
+      "coverSet": {
+        "original": "assets/images/def74dbea96b2c9b.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/def74dbea96b2c9b-224.webp",
+        "512": "assets/responsive/def74dbea96b2c9b-512.webp",
+        "768": "assets/responsive/def74dbea96b2c9b-768.webp"
+      },
+      "gridOrder": 0,
+      "mobileOrder": 1
+    },
+    {
+      "id": "dimensional-service",
+      "title": "Dimensional Service",
+      "tags": [
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "DIMENSIONAL SERVICE™"
+        },
+        {
+          "label": "Type",
+          "value": "• GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "DIMENSIONAL SERVICE –\nCUSTOM PROPS & SZENOGRAFIE.",
+      "description": "Dimensional Service erstellt Custom Props, inszeniert Szenografie oder greift auf einen grossen Fundus von Möbeln, Objekten und Sammlerstücken zurück, um Film und Werbung auszustatten. Die Website, die wir dazu entwickelt haben zeigt einen Blick hinter die Kulissen. Wir rücken die Objekte in den Vordergrund, ermöglichen aber zugleich, die Objekte im Kontext des Filmes zu betrachten.",
+      "image": "assets/images/8f1564668d9c235f.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/99a0c3b0e00195f8.jpg",
+      "symbol": "assets/images/d1e61051e8fccd87.svg",
+      "symbolWidth": 245,
+      "gallery": [
+        {
+          "src": "assets/images/8a05c5e965855efb.svg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.7801374141161774,
+          "row": 1
+        },
+        {
+          "src": "assets/images/63e0259b95922d44.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.500058596038908,
+          "row": 2
+        },
+        {
+          "src": "assets/images/c5b1c7802709c8d5.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.75,
+          "row": 4
+        },
+        {
+          "src": "assets/images/6e8f2cb0187f5d4e.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.7500340924587482,
+          "row": 4
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/dimensional-1.mp4",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.3993453355155483,
+          "row": 5,
+          "video": true
+        },
+        {
+          "src": "assets/images/07e5f7033a055dc6.png",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 6
+        },
+        {
+          "src": "assets/images/e85e7ef1a996f928.png",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 6
+        },
+        {
+          "src": "assets/images/bc6eca99f9037b8b.png",
+          "alt": "",
+          "x": 0.76171875,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 6
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/1Main.mp4",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.19140625,
+          "ratio": 0.5624426078971533,
+          "row": 7,
+          "video": true
+        },
+        {
+          "src": "assets/images/07acb1a68583841c.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.548828125,
+          "ratio": 1.0,
+          "row": 8
+        },
+        {
+          "src": "assets/images/79dcc3b4c142e388.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 0.7501415361388941,
+          "row": 8
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/Composition-3.mp4",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 9,
+          "video": true
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/Composition-1-1.mp4",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 9,
+          "video": true
+        }
+      ],
+      "homeBox": {
+        "x": 212.5,
+        "y": 6153.9,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 14,
+      "coverSet": {
+        "original": "assets/images/8f1564668d9c235f.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/8f1564668d9c235f-224.webp",
+        "512": "assets/responsive/8f1564668d9c235f-512.webp",
+        "768": "assets/responsive/8f1564668d9c235f-768.webp"
+      },
+      "gridOrder": 5,
+      "mobileOrder": 5,
+      "external": "https://dimensional-service.ch"
+    },
+    {
+      "id": "oldhill",
+      "title": "Oldhill",
+      "tags": [
+        "Produkt"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "OLDHILL BREWERY"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT"
+        },
+        {
+          "label": "Jahr",
+          "value": "2020"
+        }
+      ],
+      "year": "2020",
+      "heading": "OLDHILL –\nBEER TAP",
+      "description": "Dieses modulare Zapfhahnsystem wurde eigens für die Old Hill Brewery entworfen und umgesetzt. Die Idee dahinter liegt in der Visualisierung des Zusammenspiels von Bitterkeit, Kräftigkeit und dem Farbcode des Bieres. Der Geschmack der einzelnen Biere kann somit für den Konsument über Form und Farbe optisch erfahrbar gemacht werden. Alle Teile sind über ein Gewinde verbunden und können jederzeit nach belieben neu angeordnet werden.",
+      "image": "assets/images/4af23fb2e7f9c32b.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/5188402b0b9bbeec.jpg",
+      "symbol": "assets/images/874a806714213162.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/2final.mp4",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.8,
+          "row": 1,
+          "video": true
+        },
+        {
+          "src": "assets/images/cbdb6a3f0b680b80.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.19140625,
+          "ratio": 0.6679389312977099,
+          "row": 2,
+          "offsetY": 0.35671875
+        },
+        {
+          "src": "assets/images/7d383489e7d1e92f.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.6679621083313092,
+          "row": 2
+        },
+        {
+          "src": "assets/images/d925da4fbdff73a9.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.6212792906903104,
+          "row": 3
+        },
+        {
+          "src": "assets/images/ffa11caedd649a7e.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.548828125,
+          "ratio": 0.6679661500427878,
+          "row": 4
+        },
+        {
+          "src": "assets/images/25c9680c97a44290.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.19140625,
+          "ratio": 0.6679389312977099,
+          "row": 4
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/2Beer-Tap-Insta-1080.mp4",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.8,
+          "row": 5,
+          "video": true
+        }
+      ],
+      "homeBox": {
+        "x": 822.5,
+        "y": 6153.9,
+        "width": 397.5,
+        "height": 539.4
+      },
+      "indexOrder": 6,
+      "coverSet": {
+        "original": "assets/images/4af23fb2e7f9c32b.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/4af23fb2e7f9c32b-224.webp",
+        "512": "assets/responsive/4af23fb2e7f9c32b-512.webp",
+        "768": "assets/responsive/4af23fb2e7f9c32b-768.webp"
+      },
+      "gridOrder": 15,
+      "mobileOrder": 3
+    },
+    {
+      "id": "franke",
+      "title": "Franke",
+      "tags": [
+        "Szenografie"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "FRANKE"
+        },
+        {
+          "label": "Type",
+          "value": "• SZENOGRAFIE"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "FRANKE –\nPROPS.",
+      "description": "Für die Franke Werbung «There’s a stainless steel tap for every taste», wurde diese Serie eckiger Objekte entworfen und gebaut.",
+      "image": "assets/images/4273a228bafd8c40.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/8959b7ef60d74898.jpg",
+      "symbol": "assets/images/dc0d6b8c6bb859ce.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/30c0a7a7521e7cc6.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7141929619529931,
+          "row": 1
+        },
+        {
+          "src": "assets/images/74ed587ffa934aea.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.4015110040512428,
+          "row": 2
+        },
+        {
+          "src": "assets/images/6068a0e2a7e7426a.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7141573841178585,
+          "row": 3
+        },
+        {
+          "src": "assets/images/915c7f77fbfa5f7d.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7141573841178585,
+          "row": 3
+        },
+        {
+          "src": "assets/images/aaa178320647455a.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7144712912444792,
+          "row": 4
+        }
+      ],
+      "homeBox": {
+        "x": 60,
+        "y": 6956.4,
+        "width": 397.5,
+        "height": 540
+      },
+      "indexOrder": 1,
+      "coverSet": {
+        "original": "assets/images/4273a228bafd8c40.jpg",
+        "originalWidth": 900,
+        "224": "assets/responsive/4273a228bafd8c40-224.webp",
+        "512": "assets/responsive/4273a228bafd8c40-512.webp",
+        "768": "assets/responsive/4273a228bafd8c40-768.webp"
+      },
+      "gridOrder": 12,
+      "mobileOrder": 6
+    },
+    {
+      "id": "davoser",
+      "title": "Davoser",
+      "tags": [
+        "Produkt"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "EIGENINITIATIVE"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "MODULAR DAVOSER\n900 × 275 × 300 (MM)",
+      "description": "Durch unsere Faszination für die Vielseitigkeit von Konstruktionsprofilen entstand diese Modulare Interpretation des Davoser Schlittens in Eigenregie. Das Spannungsfeld der Kontextualisierung steht bei diesem Projekt im Mittelpunkt. Diese Einzelanfertigung spielt auf die universellen Anwendungsmöglichkeiten von Konstruktionsprofilen an und schlägt Brücken in sonst fremde Anwendungsfelder. Die Profile für die Einzelanfertigung wurden durch ITEM Schweiz gesponsert.",
+      "image": "assets/images/ed27f4fa52313c5d.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/44d8551aacfcbda5.jpg",
+      "symbol": "assets/images/0a257f3227a5280b.svg",
+      "symbolWidth": 412.5,
+      "gallery": [
+        {
+          "src": "assets/images/821b165a3a89bda5.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.714100233705531,
+          "row": 1
+        },
+        {
+          "src": "assets/images/2cfc169c31a9b5f4.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.3042592215202773,
+          "row": 2
+        },
+        {
+          "src": "assets/images/5a95f38321fc62c3.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7142857142857143,
+          "row": 3
+        },
+        {
+          "src": "assets/images/463f74feba31ef32.svg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 1.3188453881884539,
+          "row": 3,
+          "offsetY": 0.0996875
+        }
+      ],
+      "homeBox": {
+        "x": 517.5,
+        "y": 6956.4,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 5,
+      "coverSet": {
+        "original": "assets/images/ed27f4fa52313c5d.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/ed27f4fa52313c5d-224.webp",
+        "512": "assets/responsive/ed27f4fa52313c5d-512.webp",
+        "768": "assets/responsive/ed27f4fa52313c5d-768.webp"
+      },
+      "gridOrder": 1,
+      "mobileOrder": 4
+    },
+    {
+      "id": "stuzh38",
+      "title": "STUZH38",
+      "tags": [
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "STUZH38"
+        },
+        {
+          "label": "Type",
+          "value": "• GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2023"
+        }
+      ],
+      "year": "2023",
+      "heading": "STUZH38 –\nWEBSITE UND CI FÜR VERKAUF VON DESIGNKLASSIKERN.",
+      "description": "STUZH38 ist ein renommierter Verkäufer von Second-Hand Designklassikern, für welchen wir ein Rebranding und eine E-Commerce Website gestalten konnten.",
+      "image": "assets/images/dd0881a4c182328c.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/7c54a2dba8707c33.jpg",
+      "symbol": "assets/images/ef6fdba9279fa888.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/f587872c969f144c.png",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.7643135075041689,
+          "row": 1
+        },
+        {
+          "src": "assets/images/7001398953258f0a.png",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.7643135075041689,
+          "row": 1
+        },
+        {
+          "src": "assets/images/01101052672c82d4.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.571402315750781,
+          "row": 2
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/38_2.mp4",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.3993453355155483,
+          "row": 4,
+          "video": true
+        },
+        {
+          "src": "assets/images/496abe8f76ec823f.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.310546875,
+          "ratio": 0.6676184077930803,
+          "row": 5
+        },
+        {
+          "src": "assets/images/12016a031172c471.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.7500340924587482,
+          "row": 5
+        },
+        {
+          "src": "assets/images/781e1005c69dc2e2.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.310546875,
+          "ratio": 0.75,
+          "row": 6
+        },
+        {
+          "src": "assets/images/ffb80ffd8b554dd2.svg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 5.945757997218358,
+          "row": 7
+        },
+        {
+          "src": "assets/images/61750ae1c7b1bdc6.png",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.19140625,
+          "ratio": 0.4866905045689313,
+          "row": 8
+        },
+        {
+          "src": "assets/images/fb5a3e2b9e229c1a.png",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.19140625,
+          "ratio": 0.4866905045689313,
+          "row": 8
+        }
+      ],
+      "homeBox": {
+        "x": 365,
+        "y": 7758.9,
+        "width": 550,
+        "height": 743.3
+      },
+      "indexOrder": 12,
+      "coverSet": {
+        "original": "assets/images/dd0881a4c182328c.jpg",
+        "originalWidth": 900,
+        "224": "assets/responsive/dd0881a4c182328c-224.webp",
+        "512": "assets/responsive/dd0881a4c182328c-512.webp",
+        "768": "assets/responsive/dd0881a4c182328c-768.webp"
+      },
+      "gridOrder": 2,
+      "mobileOrder": 7,
+      "external": "https://stuzh38.ch"
+    },
+    {
+      "id": "naef",
+      "title": "Naef",
+      "tags": [
+        "Produkt"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "NAEF"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT"
+        },
+        {
+          "label": "Jahr",
+          "value": "2020"
+        }
+      ],
+      "year": "2020",
+      "heading": "35 JAHRE NAEF\nJUBILÄUM",
+      "description": "Für das 35 Jahre Jubiläum der Naef Group, sowie die zeitgleiche Pensionierung des Gründers, wurde diese Sitzskulptur entworfen und umgesetzt. Dieses Konzept verbindet die Jubiläums-Zahl 35, sowie die die Kernkompetenz der Trinkwassersanierung. Mit galvanisierten Wasserleitungsrohren wurde die Zahl 35 in ein Sitzobjekt geformt. Der Stuhl fungiert als Sinnbild für «sich zur Ruhe setzen» – sprich pensionieren.",
+      "image": "assets/images/4070feff7a3acb87.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/9d8507c52c1c2d10.jpg",
+      "symbol": "assets/images/822dd7d4fd78bf08.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/b50add3c20ab05e7.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7148427345983884,
+          "row": 1
+        },
+        {
+          "src": "assets/images/f12501e7c34326de.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 0.7149110008754013,
+          "row": 2,
+          "offsetY": 0.134609375
+        },
+        {
+          "src": "assets/images/fb643d5637c85fb1.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.80034924330617,
+          "row": 2
+        },
+        {
+          "src": "assets/images/0a75f3a0df6acce4.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.4296875,
+          "ratio": 0.7148427345983884,
+          "row": 3
+        },
+        {
+          "src": "assets/images/e1329fbdfbf77796.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.19140625,
+          "ratio": 0.7149110008754013,
+          "row": 3
+        },
+        {
+          "src": "assets/images/bfe4eefc0dd4f320.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7428518034012334,
+          "row": 4
+        },
+        {
+          "src": "assets/images/cb417c40b1c3605e.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.7148427345983884,
+          "row": 4
+        },
+        {
+          "src": "assets/images/eb4de5da6b34fa6e.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.8,
+          "row": 5
+        }
+      ],
+      "homeBox": {
+        "x": 975,
+        "y": 7758.9,
+        "width": 245,
+        "height": 336.3
+      },
+      "indexOrder": 9,
+      "coverSet": {
+        "original": "assets/images/4070feff7a3acb87.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/4070feff7a3acb87-224.webp",
+        "512": "assets/responsive/4070feff7a3acb87-512.webp",
+        "768": "assets/responsive/4070feff7a3acb87-768.webp"
+      },
+      "gridOrder": 6,
+      "mobileOrder": 8
+    },
+    {
+      "id": "hochstuhl-der-kuenste",
+      "title": "Hochstuhl der Künste",
+      "tags": [
+        "Produkt"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "EIGENINITIATIVE"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT"
+        },
+        {
+          "label": "Jahr",
+          "value": "2018"
+        }
+      ],
+      "year": "2018",
+      "heading": "HOCHSTUHL DER KÜNSTE –\nKEIN HOCHSTAPLER.",
+      "description": "Ausgehend vom ikonischen Atrio-Stuhl von Dietiker entstand «Hochstuhl der Künste». Die experimentelle Serie fordert das Auge der Betrachter:innen heraus: Durch gezielte Modifikationen schuf Atelier Lomann mehrdeutige Werke, welche die Grenzen zwischen gewöhnlichem Möbel und Skulptur auflösen. Die Serie wurde an der Grafik19 ausgestellt.",
+      "image": "assets/images/351067c71cae684f.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/0bc6b763c4866f6d.jpg",
+      "symbol": "assets/images/3c3cd524dd1f3eac.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/c840dcfe4937bb13.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7143784907130797,
+          "row": 1
+        },
+        {
+          "src": "assets/images/8921c8f09db8ab84.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.7143784907130797,
+          "row": 2
+        },
+        {
+          "src": "assets/images/0b760636bc7a069a.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.7145641158893075,
+          "row": 2
+        },
+        {
+          "src": "assets/images/d5901fe120e46db1.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 0.7142857142857143,
+          "row": 3,
+          "offsetY": 0.166796875
+        },
+        {
+          "src": "assets/images/9526ec6934fac6be.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.4296875,
+          "ratio": 0.7143784907130797,
+          "row": 3
+        },
+        {
+          "src": "assets/images/892c70554222a439.jpg",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.5140761769576532,
+          "row": 4
+        },
+        {
+          "src": "assets/images/fb8a0189bf51d6d4.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7143784907130797,
+          "row": 5
+        }
+      ],
+      "homeBox": {
+        "x": 212.5,
+        "y": 8562.3,
+        "width": 397.5,
+        "height": 539.4
+      },
+      "indexOrder": 10,
+      "coverSet": {
+        "original": "assets/images/351067c71cae684f.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/351067c71cae684f-224.webp",
+        "512": "assets/responsive/351067c71cae684f-512.webp",
+        "768": "assets/responsive/351067c71cae684f-768.webp"
+      },
+      "gridOrder": 4,
+      "mobileOrder": 10
+    },
+    {
+      "id": "atelier-lomann-ci",
+      "title": "Atelier Lomann",
+      "tags": [
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "ATELIER LOMANN"
+        },
+        {
+          "label": "Type",
+          "value": "• GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2021"
+        },
+        {
+          "label": "©",
+          "value": "COLLABORATION WITH MASSIMILANO AUDRETSCH"
+        }
+      ],
+      "year": "2021",
+      "heading": "ATELIER LOMANN –\nCORPORATE IDENTITY",
+      "description": "Atelier Lomann kommuniziert auf drei Ebenen. Die hauseigene mono Schrift hat eine technische Grundrichtung und zeichnet sich durch eine dem Lesefluss zuträgliche Leichtigkeit aus. Dazu gehört eine Vielzahl an ebenfalls intern entwickelten Symbolen, die eine ikonographische Klassifizierung aller Projekte zulässt. Das dritte Gefäss, das Logo, ist ein geometrischer Stempel. Je nach Kontext kann es dekonstruiert werden und schafft dadurch eine optisch kohärente Gliederung auf Rechnungen, Visitenkarten oder auf der Website. Die Sprache ist charakteristisch, ist jedoch stets dem Inhalt zuträglich.",
+      "image": "assets/images/eced8d8f33eac683.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/5ab1e3a5be875fee.jpg",
+      "symbol": "assets/images/c593efb7fb0b5296.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/8cb4aaeef9d0e39f.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7999597504528074,
+          "row": 1
+        },
+        {
+          "src": "assets/images/544347ef00e3d4f3.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7999597504528074,
+          "row": 1
+        },
+        {
+          "src": "assets/images/8b98d059c1bc0c59.svg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.90625,
+          "ratio": 10.211267605633804,
+          "row": 2
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/1080FINAL-3-1.mp4",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.7777777777777777,
+          "row": 3,
+          "video": true
+        },
+        {
+          "src": "assets/images/99752e8516f160c1.png",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.310546875,
+          "ratio": 0.7999597504528074,
+          "row": 4
+        },
+        {
+          "src": "assets/images/2efdbf4db0456700.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.4296875,
+          "ratio": 0.7148427345983884,
+          "row": 4
+        },
+        {
+          "src": "assets/images/83fcf09515ae7bac.svg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.90625,
+          "ratio": 1.0929991519834166,
+          "row": 5
+        },
+        {
+          "src": "assets/images/c339496bba795155.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.5904572564612327,
+          "row": 6
+        },
+        {
+          "src": "assets/images/caf1b3192add9cfc.webp",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 0.9956911610574123,
+          "row": 7
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/main.mp4",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 8,
+          "video": true
+        },
+        {
+          "src": "assets/images/289e1c3bf89cbb38.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 0.7149110008754013,
+          "row": 9,
+          "offsetY": 0.153125
+        },
+        {
+          "src": "assets/images/4c4a72ad2f781663.png",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.4296875,
+          "ratio": 0.7484011430126548,
+          "row": 9
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/244363317_194613689444082_8856935604038427913_n.mp4",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7999597504528074,
+          "row": 10,
+          "video": true,
+          "offsetY": 0.0740625
+        },
+        {
+          "src": "assets/images/f8030cd6b69b9344.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 0.8011653313911143,
+          "row": 10
+        },
+        {
+          "src": "assets/images/d83e6de2a0fb2722.svg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.548828125,
+          "ratio": 0.7050381372942593,
+          "row": 11
+        },
+        {
+          "src": "assets/images/e081dc2113cfe152.png",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 1.4100744945015964,
+          "row": 11
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/MB-2.mp4",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 12,
+          "video": true
+        },
+        {
+          "src": "assets/images/7c1d1f56ebcc7cf8.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.66796875,
+          "ratio": 1.0,
+          "row": 13
+        },
+        {
+          "src": "assets/images/e3c154bb16a664be.jpg",
+          "alt": "",
+          "x": 0.76171875,
+          "width": 0.19140625,
+          "ratio": 0.7142857142857143,
+          "row": 13
+        },
+        {
+          "src": "assets/images/5c625706e6676e8e.svg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 14
+        }
+      ],
+      "homeBox": {
+        "x": 670,
+        "y": 8562.3,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 15,
+      "coverSet": {
+        "original": "assets/images/eced8d8f33eac683.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/eced8d8f33eac683-224.webp",
+        "512": "assets/responsive/eced8d8f33eac683-512.webp",
+        "768": "assets/responsive/eced8d8f33eac683-768.webp"
+      },
+      "gridOrder": 3,
+      "mobileOrder": 11
+    },
+    {
+      "id": "monolith",
+      "title": "Monolith",
+      "tags": [
+        "Produkt"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "CALDONER"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT"
+        },
+        {
+          "label": "Jahr",
+          "value": "2020"
+        }
+      ],
+      "year": "2020",
+      "heading": "POS MONOLITH –\nLADENEINRICHTUNG",
+      "description": "Das Monolith-Regal ist eine Hommage an die vielfältigen Pflanzenformen im Blumenladen Caldoner. Die einzelnen Regale lassen sich leicht umordnen. Durch das Schnellstecksystem sind spontane Arrangements und neue Ausstellungskonzepte schnell gemacht. Der Innenraum ist hohl und schafft Platz für wichtige Lagerkapazität.",
+      "image": "assets/images/fe6302826e7ba3fa.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/7809a573e537f493.jpg",
+      "symbol": "assets/images/c716b620559cb0bf.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/ddfb6c95d1bb2124.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.6679621083313092,
+          "row": 1
+        },
+        {
+          "src": "assets/images/41cb6f69c0bed8e3.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.7139148494288682,
+          "row": 2
+        },
+        {
+          "src": "assets/images/31b36ca6fd9713b1.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7144140905823149,
+          "row": 2,
+          "offsetY": 0.1671875
+        },
+        {
+          "src": "assets/images/3dd9a3d74ae3d4f8.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.4296875,
+          "ratio": 0.7145641158893075,
+          "row": 3
+        },
+        {
+          "src": "assets/images/64a986bdf9952786.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 0.7139008620689655,
+          "row": 3
+        },
+        {
+          "src": "assets/images/ce2e7a2aa86a3438.gif",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7142857142857143,
+          "row": 4
+        }
+      ],
+      "homeBox": {
+        "x": 212.5,
+        "y": 9364.8,
+        "width": 245,
+        "height": 336.3
+      },
+      "indexOrder": 8,
+      "coverSet": {
+        "original": "assets/images/fe6302826e7ba3fa.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/fe6302826e7ba3fa-224.webp",
+        "512": "assets/responsive/fe6302826e7ba3fa-512.webp",
+        "768": "assets/responsive/fe6302826e7ba3fa-768.webp"
+      },
+      "gridOrder": 7,
+      "mobileOrder": 9
+    },
+    {
+      "id": "aw21",
+      "title": "AW21",
+      "tags": [
+        "Produkt",
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "EIGENINITIATIVE"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT • GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2021"
+        }
+      ],
+      "year": "2021",
+      "heading": "AW21 –\nXMAS MEETS LOMANN.",
+      "description": "Die fünfteilige Lomann AW 21 Kollektion entstand im Zusammenhang mit der jährlichen Weihnachtssause und wurde eigens für diese in einer Kleinserie aufgelegt. Die Gestaltungselemente der Kollektion basieren ausschliesslich auf dem hauseigenen Schriftsatz und Zeichensystem.",
+      "image": "assets/images/bd4ef1a120ac6922.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/a231a3888533dc97.jpg",
+      "symbol": "assets/images/d3adecda8d8f072e.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/40a9dd936c3bf3e5.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7145641158893075,
+          "row": 1
+        },
+        {
+          "src": "assets/images/fe8e780557ac561f.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 0.8001306335728282,
+          "row": 2,
+          "offsetY": 0.19046875
+        },
+        {
+          "src": "assets/images/42206f324cb24845.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 2
+        },
+        {
+          "src": "assets/images/702e381d947f9f98.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.310546875,
+          "ratio": 0.7145425130325365,
+          "row": 3
+        },
+        {
+          "src": "assets/images/adefb9ac76bdf96f.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7145425130325365,
+          "row": 3
+        },
+        {
+          "src": "assets/images/178ef7fe3af9e789.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.310546875,
+          "ratio": 0.714029100053889,
+          "row": 4
+        },
+        {
+          "src": "assets/images/c8d4364cd506548b.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 0.6666107663927554,
+          "row": 4
+        },
+        {
+          "src": "assets/images/49ba5d842812448c.svg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.310546875,
+          "ratio": 0.5925760286225403,
+          "row": 5
+        },
+        {
+          "src": "assets/images/ab43ebb510f3ab66.svg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.548828125,
+          "ratio": 1.089485111662531,
+          "row": 5,
+          "offsetY": 0.0203125
+        },
+        {
+          "src": "assets/images/821b165a3a89bda5.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.714100233705531,
+          "row": 6
+        },
+        {
+          "src": "assets/images/e112af935407215b.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7145425130325365,
+          "row": 6
+        },
+        {
+          "src": "assets/images/3ae6a3dab0babd59.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.310546875,
+          "ratio": 0.714029100053889,
+          "row": 7
+        },
+        {
+          "src": "assets/images/7528eec158182a34.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 0.714029100053889,
+          "row": 7
+        },
+        {
+          "src": "assets/images/2a735bfbfe7bda68.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.7145641158893075,
+          "row": 8
+        },
+        {
+          "src": "assets/images/8da2da044ad17f14.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7145425130325365,
+          "row": 8
+        },
+        {
+          "src": "assets/images/d05247e440ea6d6d.jpg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.310546875,
+          "ratio": 0.714029100053889,
+          "row": 9
+        },
+        {
+          "src": "assets/images/bf58f1175e0e2c55.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 0.7145425130325365,
+          "row": 9
+        },
+        {
+          "src": "assets/images/ab73f5cd4c6caa90.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.310546875,
+          "ratio": 0.7145425130325365,
+          "row": 10
+        },
+        {
+          "src": "assets/images/acd28a4e16a95339.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.4296875,
+          "ratio": 0.7145641158893075,
+          "row": 10
+        },
+        {
+          "src": "assets/images/f79a3588b2b259e6.gif",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 11
+        }
+      ],
+      "homeBox": {
+        "x": 517.5,
+        "y": 9364.8,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 3,
+      "coverSet": {
+        "original": "assets/images/bd4ef1a120ac6922.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/bd4ef1a120ac6922-224.webp",
+        "512": "assets/responsive/bd4ef1a120ac6922-512.webp",
+        "768": "assets/responsive/bd4ef1a120ac6922-768.webp"
+      },
+      "gridOrder": 10,
+      "mobileOrder": 12
+    },
+    {
+      "id": "animals-grischuns",
+      "title": "Animals Grischuns",
+      "tags": [
+        "Produkt",
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "GRAUBÜNDEN VIVONDA"
+        },
+        {
+          "label": "Type",
+          "value": "• PRODUKT • GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "ANIMALS GRISCHUNS –\nBÜNDER TIERE.",
+      "description": "Animals grischuns – Diese Tiere sind in den Tiefen des Bündnerlands anzutreffen. Die Serie besticht durch ihre reduzierte Gestaltung und passt aufs Regal im Wohnzimmer genau so gut wie auf den Teppich im Kinderzimmer.",
+      "image": "assets/images/edd541e88278b708.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/041e677ee076aa7d.jpg",
+      "symbol": "assets/images/01a2fb232dbb56c5.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/8c06a2d535068d71.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.8688524590163935,
+          "row": 1
+        },
+        {
+          "src": "assets/images/ef2306a6321b4be1.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 2
+        },
+        {
+          "src": "assets/images/11ff7a92499915bb.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 2
+        },
+        {
+          "src": "assets/images/292c05528319e019.png",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.310546875,
+          "ratio": 0.7220708446866485,
+          "row": 3
+        },
+        {
+          "src": "assets/images/89bbb0d4b4496a80.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.4296875,
+          "ratio": 0.6666666666666666,
+          "row": 3
+        }
+      ],
+      "homeBox": {
+        "x": 365,
+        "y": 10167.3,
+        "width": 245,
+        "height": 336.3
+      },
+      "indexOrder": 4,
+      "coverSet": {
+        "original": "assets/images/edd541e88278b708.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/edd541e88278b708-224.webp",
+        "512": "assets/responsive/edd541e88278b708-512.webp",
+        "768": "assets/responsive/edd541e88278b708-768.webp"
+      },
+      "gridOrder": 11,
+      "mobileOrder": 13
+    },
+    {
+      "id": "graubuenden-vivonda",
+      "title": "Graubünden Vivonda",
+      "tags": [
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "GRAUBÜNDEN VIVONDA"
+        },
+        {
+          "label": "Type",
+          "value": "• GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "VIVONDA –\nBRANDING UND PACKAGING FÜR BÜNDNER SPEZIALITÄTEN.",
+      "description": "Vivonda fördert Bündner Bauern und Produzenten und kombiniert Tradition mit Innovation. Dieser Dualität haben wir uns beim Rebranding und Verpackungs-Design verschrieben. Frische Farben und kalligrafisch angehauchte Typografie verkörpern diesen Kontrast.",
+      "image": "assets/images/52771531f89f3c1a.jpg",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/b20450c9bcaecd39.jpg",
+      "symbol": "assets/images/44c5193299014285.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/43425ab8ab6511d2.jpg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.3332293778262905,
+          "row": 1
+        },
+        {
+          "src": "assets/images/c937ebb8c7d64b89.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.310546875,
+          "ratio": 1.0273972602739727,
+          "row": 2
+        },
+        {
+          "src": "assets/images/aae0f62537072680.jpg",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.548828125,
+          "ratio": 0.749973310558343,
+          "row": 2
+        },
+        {
+          "src": "assets/images/6996c1958e0152ce.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.548828125,
+          "ratio": 1.0175260718424102,
+          "row": 3
+        },
+        {
+          "src": "assets/images/bcccfa96d043e6e2.jpg",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.310546875,
+          "ratio": 1.0,
+          "row": 3
+        },
+        {
+          "src": "assets/images/ee2a528ea422c625.svg",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 2.4179864253393664,
+          "row": 4
+        },
+        {
+          "src": "assets/images/f9dd49a1529eb466.jpg",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 5
+        },
+        {
+          "src": "assets/images/3f4124828b4d40d6.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.4296875,
+          "ratio": 1.0,
+          "row": 5
+        },
+        {
+          "src": "assets/images/c7395b8f2daadaaa.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.4775481934664667,
+          "row": 6
+        },
+        {
+          "src": "assets/images/f565b000c8c33e37.svg",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 1.0930047694753577,
+          "row": 7
+        },
+        {
+          "src": "assets/images/39555ac96d8fd0a3.png",
+          "alt": "",
+          "x": 0.046875,
+          "width": 0.4296875,
+          "ratio": 0.7048571062411894,
+          "row": 8
+        },
+        {
+          "src": "assets/images/2dd34acedf6f9a5a.jpg",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.310546875,
+          "ratio": 0.7515598411798072,
+          "row": 8
+        },
+        {
+          "src": "assets/images/700b97fcffa5f7e6.png",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.548828125,
+          "ratio": 1.1539093298291723,
+          "row": 9
+        }
+      ],
+      "homeBox": {
+        "x": 670,
+        "y": 10167.3,
+        "width": 550,
+        "height": 742.5
+      },
+      "indexOrder": 13,
+      "coverSet": {
+        "original": "assets/images/52771531f89f3c1a.jpg",
+        "originalWidth": 901,
+        "224": "assets/responsive/52771531f89f3c1a-224.webp",
+        "512": "assets/responsive/52771531f89f3c1a-512.webp",
+        "768": "assets/responsive/52771531f89f3c1a-768.webp"
+      },
+      "gridOrder": 9,
+      "mobileOrder": 15
+    },
+    {
+      "id": "hos-24-pitch",
+      "title": "HOS 24 Pitch",
+      "tags": [
+        "Grafik",
+        "Szenografie"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "HOS"
+        },
+        {
+          "label": "Type",
+          "value": "• SZENOGRAFIE • GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2023"
+        },
+        {
+          "label": "©",
+          "value": "COLLABORATION WITH MASSIMILANO AUDRETSCH"
+        }
+      ],
+      "year": "2023",
+      "heading": "HOUSE OF SWITZERLAND 24 –\nPITCH.",
+      "description": "Im Zentrum des Pitches für die Visuelle Kommunikation und Szenografie von House of Switzerland 2024 steht eine modulare Custom Schrift, welche aus einer Reihe von farbigen Elementen besteht die sowohl flächig als auch räumlich eingesetzt werden kann.",
+      "image": "assets/images/b3264eac3abf8490.png",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/2892548f3efe7c45.png",
+      "symbol": "assets/images/4107ee9fd72da5d7.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/dc49654f0dbe4193.png",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.4296875,
+          "ratio": 0.7007262071601478,
+          "row": 1
+        },
+        {
+          "src": "assets/images/92f0f84fce8b61f0.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 4.100719424460432,
+          "row": 2
+        },
+        {
+          "src": "assets/images/1545d948fd99e76c.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.959283636920251,
+          "row": 3
+        },
+        {
+          "src": "assets/images/cce59f97a4867fed.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.7448979591836735,
+          "row": 4
+        },
+        {
+          "src": "assets/images/dbd12f975f9f0daa.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.959283636920251,
+          "row": 5
+        },
+        {
+          "src": "assets/images/9ca09abe0794d695.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.959211732355637,
+          "row": 6
+        }
+      ],
+      "homeBox": {
+        "x": 212.5,
+        "y": 10939.8,
+        "width": 550,
+        "height": 743.4
+      },
+      "indexOrder": 0,
+      "coverSet": {
+        "original": "assets/images/b3264eac3abf8490.png",
+        "originalWidth": 1920,
+        "224": "assets/responsive/b3264eac3abf8490-224.webp",
+        "512": "assets/responsive/b3264eac3abf8490-512.webp",
+        "768": "assets/responsive/b3264eac3abf8490-768.webp"
+      },
+      "gridOrder": 14,
+      "mobileOrder": 14
+    },
+    {
+      "id": "marysol-fernandez",
+      "title": "Marysol Fernández",
+      "tags": [
+        "Grafik"
+      ],
+      "credits": [
+        {
+          "label": "Kunde",
+          "value": "MARYSOL FERNÁNDEZ"
+        },
+        {
+          "label": "Type",
+          "value": "• GRAFIK"
+        },
+        {
+          "label": "Jahr",
+          "value": "2022"
+        }
+      ],
+      "year": "2022",
+      "heading": "MARYSOL FERNÁNDEZ –\nFILMCASTING & FILMMAKING.",
+      "description": "Die Website, welche wir für Marysol Fernández entwickelt haben, zeigt die beiden Facetten ihrer Arbeit – zum einen als Casting Agentin und zum anderen als Person, die selbst im Bereich von Film Making arbeitet. Diese beiden Seiten erklären wir durch eine elegante Intro-Animation, welche die Website in die beiden Bereiche unterteilt. Ihr digitales Casting Portfolio zeigt Clips und Stills von den Menschen, welche sie für Film und Werbung gecastet hat. Der Filmmaking Bereich, welcher passend zum dunkeln Kino Saal auf schwarzem Hintergrund inszeniert wird, zeigt ihre Film Making Arbeit.",
+      "image": "assets/images/ed0b4844613b2053.png",
+      "animation": "",
+      "inGrid": true,
+      "hero": "assets/images/ed0b4844613b2053.png",
+      "symbol": "assets/images/73a630fcb5555945.svg",
+      "symbolWidth": 183.8,
+      "gallery": [
+        {
+          "src": "assets/images/b02bf9d752b8ff6e.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.5481373971940011,
+          "row": 1
+        },
+        {
+          "src": "assets/images/2ad12175e06c048d.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 3.0459565372283577,
+          "row": 3
+        },
+        {
+          "src": "assets/images/9485cdd04b62b609.png",
+          "alt": "",
+          "x": 0.28515625,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 4
+        },
+        {
+          "src": "assets/images/a30809cf96d9ea29.png",
+          "alt": "",
+          "x": 0.5234375,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 4
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/mf2.mp4",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.5999251497005988,
+          "row": 5,
+          "video": true
+        },
+        {
+          "src": "assets/images/72344784d5f4ba8d.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.5481373971940011,
+          "row": 6
+        },
+        {
+          "src": "assets/images/a26b1ee626e31d75.png",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 7
+        },
+        {
+          "src": "assets/images/22ed88417cf0128a.png",
+          "alt": "",
+          "x": 0.404296875,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 7
+        },
+        {
+          "src": "assets/images/c423ac9b1e5a82ef.png",
+          "alt": "",
+          "x": 0.642578125,
+          "width": 0.19140625,
+          "ratio": 0.4870775347912525,
+          "row": 7
+        },
+        {
+          "src": "https://atelier-lomann.ch/wp-content/uploads/2023/08/mf1-short.mp4",
+          "alt": "",
+          "x": 0.166015625,
+          "width": 0.66796875,
+          "ratio": 1.5999251497005988,
+          "row": 8,
+          "video": true
+        },
+        {
+          "src": "assets/images/467688f8da93dc04.png",
+          "alt": "",
+          "x": 0.0,
+          "width": 1.0,
+          "ratio": 1.5481373971940011,
+          "row": 9
+        }
+      ],
+      "homeBox": {
+        "x": 822.5,
+        "y": 10939.8,
+        "width": 397.5,
+        "height": 539.9
+      },
+      "indexOrder": 11,
+      "coverSet": {
+        "original": "assets/images/ed0b4844613b2053.png",
+        "originalWidth": 1920,
+        "224": "assets/responsive/ed0b4844613b2053-224.webp",
+        "512": "assets/responsive/ed0b4844613b2053-512.webp",
+        "768": "assets/responsive/ed0b4844613b2053-768.webp"
+      },
+      "gridOrder": 13,
+      "mobileOrder": 16,
+      "external": "https://marysolfernandez.com"
+    }
+  ],
+  "pages": {
+    "home": [
+      {
+        "type": "slide",
+        "image": "assets/images/c1b9ff81ad1176e5.png",
+        "mobileImage": "assets/images/440f5c79cce90698.png"
+      },
+      {
+        "type": "slide",
+        "image": "assets/images/c598e22533eb84a7.png",
+        "mobileImage": "assets/images/885479d1d637859a.png"
+      },
+      {
+        "type": "slide",
+        "image": "assets/images/6cae6f158821591c.png",
+        "mobileImage": "assets/images/009e8f74e4d2925b.png"
+      },
+      {
+        "type": "slide",
+        "image": "assets/images/ac0be4aa8e7823ad.png",
+        "mobileImage": "assets/images/5412218181d0ea45.png"
+      }
+    ],
+    "about": [
+      {
+        "type": "intro",
+        "title": "ATELIER LOMANN",
+        "text": "Atelier Lomann — Dimensional Service™, Büro für Produktdesign und Grafik, ist an Schnittstellen der Gestaltung zuhause. Werkraum und Forschungslabor zugleich, ermöglicht die vielfältige Infrastruktur in ihrem Studio einen kritischen Dialog im Spannungsfeld von Handwerk, Design und Technologie. Wer sich selbst davon ein Bild machen möchte, dem sind die Türen immer offen. Bei einer hervorragenden Tasse Kaffee unterhalten sich die Jungs gerne mit dir über ihren Mikrokosmos.",
+        "image": "assets/images/a47a7d3ba1cbd1c7.jpg"
+      },
+      {
+        "type": "text",
+        "text": "Die Produktion und Entwicklung im eigenen Haus gewährleistet in einem ersten Schritt kritische Fragen und im nächsten innovative Antworten. Neugier schärft die Linse für die eigene Praxis und erweitert den Werkzeugkasten für gestalterische Herausforderungen. Deshalb ist der Blick über den Tellerrand konventioneller Designfelder Status quo bei Atelier Lomann. Das Ergebnis sind ausgereifte Lösungen, die sich vom Unikat bis hin zum seriell gefertigten Produkt skalieren lassen."
+      },
+      {
+        "type": "team",
+        "title": "DAS LOMANN TEAM"
+      },
+      {
+        "type": "member",
+        "title": "JOEL TWEITMANN",
+        "text": "(E) joel@atelier-lomann.ch\n(T) +41 (0) 76 499 29 40",
+        "image": "assets/images/effd67b54ab6aec2.png"
+      },
+      {
+        "type": "member",
+        "title": "RANDY LOOSER",
+        "text": "(E) randy@atelier-lomann.ch\n(T) +41 (0) 79 726 25 65",
+        "image": "assets/images/814f91ec3431209e.png"
+      },
+      {
+        "type": "member",
+        "title": "JAHN KOUTRIOS",
+        "text": "(E) jahn@atelier-lomann.ch\n(T) +41 (0) 78 906 27 57",
+        "image": "assets/images/01f53ba96a55f6aa.png"
+      }
+    ],
+    "services": [
+      {
+        "type": "service",
+        "title": "PRODUKT DESIGN",
+        "text": "Im Studio von Atelier Lomann verschmelzen Handwerk, Design und Technologie zu einem inspirierenden Dialog. Hier werden Lösungen entwickelt, die in verschiedenen Anwendungen zum Einsatz kommen, von Möbeln und Spielzeugen bis hin zu technischen Produkten.",
+        "image": "assets/images/3ebd8c1c59ec00b6.png",
+        "tag": "Produkt",
+        "linkText": "PRODUKT DESIGN\nPROJEKTE"
+      },
+      {
+        "type": "service",
+        "title": "GRAFIK DESIGN",
+        "text": "Im kreativen Labor von Atelier Lomann entstehen visuelle Konzepte, die Ästhetik und Funktionalität vereinen. Ihr Werkzeugkasten wird stetig erweitert, um herausragende grafische Lösungen für Logos, Erscheinungsbilder und Websites zu schaffen.",
+        "image": "assets/images/5bf8ea13071966bd.png",
+        "tag": "Grafik",
+        "linkText": "GRAFIK DESIGN\nPROJEKTE"
+      },
+      {
+        "type": "service",
+        "title": "SZENOGRAFIE",
+        "text": "Bei Atelier Lomann wird Szenografie zu einem Instrument, das Räume, Installationen und Objekte gestaltet. Diese sind darauf ausgerichtet, Geschichten zu vermitteln und die Sinne zu stimulieren. Die Anwendungen reichen von Ausstellungsdesign bis zu Eventkonzepten, bei denen die Szenografie einen Raum schafft, der eine einprägsame Erfahrung ermöglicht.",
+        "image": "assets/images/275d20a856738557.png",
+        "tag": "Szenografie",
+        "linkText": "SZENOGRAFIE\nPROJEKTE"
+      }
+    ]
+  }
+}
