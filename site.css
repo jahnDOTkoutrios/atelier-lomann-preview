@@ -89,7 +89,7 @@ footer{padding:120px var(--edge) 60px}
 h2:before{background:var(--color,black) url(assets/ui/right.svg) center/contain no-repeat}
 .info p,.service img,.service .nav-link{width:calc(50% - 15px);margin-inline:auto}
 .about p{width:calc(50% - var(--gap)/2)}
-.info p,.member,.description p{white-space:pre-line;hyphens:auto}
+.info p,.member,.description p{white-space:pre-line;overflow-wrap:anywhere;hyphens:manual}
 .info .intro{display:block;height:auto;background:none;cursor:auto}
 .info .intro img{width:calc(75% - var(--gap)/4);margin:60px auto}
 .info .team:not(div){margin-top:180px}
@@ -124,7 +124,7 @@ dd{overflow-wrap:anywhere}
 .spread img,.spread video,.plate button{display:block;width:100%;height:100%;object-fit:contain}
 .plate button{cursor:zoom-in}
 .clip{position:relative}
-.clip video{cursor:pointer}
+.clip:has(.film-sound:not([hidden])) video{cursor:pointer}
 .film-sound{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;opacity:0;transition:opacity .2s}
 .film-sound:before{content:'';width:18px;height:18px;background:currentColor;clip-path:polygon(0 33%,25% 33%,65% 0,65% 100%,25% 67%,0 67%)}
 .film-sound:after{content:'';position:absolute;width:21px;height:2px;background:black;rotate:-45deg;box-shadow:0 2px 0 white}
@@ -163,8 +163,10 @@ button.close{--icon:url(assets/ui/close-product-2.svg);position:absolute;top:40p
 .search-tags button:before{content:'';display:block;border:1px solid var(--color);width:.85em;aspect-ratio:1;border-radius:100%;background:var(--color)}
 .search-tags:has([aria-pressed=true]) button[aria-pressed=false]:before{background:none}
 .search-tags button[aria-pressed=true],#search .clear:hover,.empty button{text-decoration:underline;text-underline-offset:.18em}
-#results{align-content:start;align-items:start;gap:32px clamp(14px,1.9vw,30px);padding-block:4px var(--edge);overflow:auto;overscroll-behavior:contain}
-#results .tile{aspect-ratio:auto;background:transparent;color:black}
+/* Let the results scroll. Auto tracks can compress below the height of a
+   poster and its caption when the dialog has a definite viewport height. */
+#results{grid-auto-rows:max-content;min-height:0;align-content:start;align-items:start;gap:32px clamp(14px,1.9vw,30px);padding-block:4px var(--edge);overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
+#results .tile{aspect-ratio:auto;min-width:0;background:transparent;color:black;overflow:visible}
 #results .tile :is(img,video){height:auto;aspect-ratio:3/4}
 #results .tile img:first-child{position:relative}
 #results .tile:focus-visible{outline-offset:-2px}
@@ -172,7 +174,8 @@ button.close{--icon:url(assets/ui/close-product-2.svg);position:absolute;top:40p
 #results .year{color:#666;flex:none}
 #results .empty{grid-column:1/-1;line-height:1.5}
 @media(hover:hover){
-  #results .tile:hover .caption,.search-tags button:hover{text-decoration:underline;text-underline-offset:.18em}
+  #results .tile:hover .caption{color:#646464}
+  .search-tags button:hover{color:var(--color)}
 }
 #lightbox{background:#fff}
 #lightbox[open]{display:grid;place-items:center}

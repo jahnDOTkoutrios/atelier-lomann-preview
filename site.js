@@ -69,17 +69,36 @@
   const syncMovies=()=>videos.forEach((_,v)=>updateMovie(v));
   document.addEventListener('visibilitychange',syncMovies);
   reduce.addEventListener('change',syncMovies);
+  // These imported loops have no audio track. Use exact media paths, since
+  // replacing an item in the editor can give the same project a new soundtrack.
+  const silentFilms=new Set([
+    ...['5a8590c8704737df','c2e39abe0722db64','9dee413b8a5b520c','96ce1a0f6a68d9fa',
+      'd2dac3d767b0d5f2','4a88d736b9b16ade','89e674314d167dae','b8e71ab4e604d37e',
+      '82b3b8893f7df094','f6fb89fa263583a0','bc8a0f44b5af431f','870f12ffc0cd6998',
+      '524385f406a77632','0ca688f653bc73c3'].map(id=>'assets/films/'+id+'.mp4'),
+    ...['2024/04/1','2023/08/dimensional-1','2023/08/1Main','2023/08/Composition-3',
+      '2023/08/Composition-1-1','2023/08/2Beer-Tap-Insta-1080','2023/08/38_2',
+      '2023/08/1080FINAL-3-1','2023/08/main','2023/08/244363317_194613689444082_8856935604038427913_n',
+      '2023/08/MB-2','2023/08/mf2','2023/08/mf1-short'].map(id=>'https://atelier-lomann.ch/wp-content/uploads/'+id+'.mp4')
+  ]);
   function media(container,f){
     if(!isMovie(f))return still(container,f.src,f.alt||'');
     const v=add(container,'video');v.muted=v.defaultMuted=v.loop=v.playsInline=true;
     v.setAttribute('aria-label',f.alt||'Film');v.dataset.url=f.src;v.preload='none';
     const sound=button(container,'film-sound','Ton',()=>{
+      if(sound.hidden||v.controls)return;
       for(const other of videos.keys())if(other!==v)other.muted=true;
       v.muted=!v.muted;
+      syncSound();
     });
-    sound.setAttribute('aria-pressed','false');
-    v.onvolumechange=()=>sound.setAttribute('aria-pressed',String(!v.muted));
-    v.onclick=()=>{if(!v.controls)sound.click()};
+    const syncSound=()=>{
+      sound.hidden=silentFilms.has(f.src)||(v.readyState>=1&&v.audioTracks?.length===0)||
+        (v.readyState>=2&&v.mozHasAudio===false);
+      sound.setAttribute('aria-pressed',String(!v.muted));
+    };
+    v.onvolumechange=v.onloadedmetadata=v.onloadeddata=syncSound;
+    syncSound();
+    v.onclick=()=>{if(!sound.hidden&&!v.controls)sound.click()};
     if(observer)observer.observe(v);else{videos.set(v,true);updateMovie(v)}
     return v;
   }
