@@ -56,7 +56,7 @@ main>.intro{display:grid;place-items:center;touch-action:pan-y pinch-zoom;cursor
 .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 footer{padding:120px var(--edge) 60px}
 .contact{font-size:var(--big);text-transform:uppercase;overflow-wrap:anywhere}
-.contact a{color:#c0c0c0}
+.contact a,.location div a,.member a[href^="mailto:"]{color:var(--grey)}
 .location{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:30px;white-space:pre-wrap}
 .location a,.contact a,.member a{transition:color .22s}
 .foot-tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--gap);margin-bottom:120px}
@@ -78,10 +78,12 @@ div.team{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--ga
 .member:nth-child(2){grid-column:4/span 2}.member:nth-child(3){grid-column:7/span 2}
 .member img{width:100%;height:auto;margin-bottom:45px}
 .member h3{text-transform:uppercase}
+.member div{white-space:normal;overflow-wrap:anywhere}
+@media(width > 1120px){.member div{width:calc(100% + 32px);max-width:calc(100% + var(--edge) - 1px)}}
 .service img{margin-block:60px}
-.service .nav-link{white-space:pre-line;gap:10px;--disk:30px;color:#000}
+.service .nav-link{white-space:pre-line;gap:15px;--disk:25px;color:var(--grey)}
 .service+.service{margin-top:60px}
-.service .nav-link:before{background-image:url(assets/ui/arrow-black.svg)}
+.service .nav-link:before,.service .nav-link:not([aria-current]):hover:before{background-image:url(assets/ui/Group-499.svg)}
 /* Project introduction and editorial galleries */
 .back{--icon:url(assets/ui/Group-484.svg);position:fixed;z-index:5;left:var(--edge);top:20px}
 .case{display:grid;grid-template-columns:1fr 1fr;min-height:620px;background:#f9f9f9}
@@ -127,14 +129,14 @@ button.close{--icon:url(assets/ui/close-product-2.svg);position:absolute;top:40p
 .error{margin:20vw 0 30px;text-align:center}
 @media(hover:hover){
   .lead a:hover,.category:hover{color:var(--color)}
-  .nav-link:hover,.view:hover,.contact a:hover{color:#000}
+  .nav-link:hover,.view:hover,.contact a:hover,.location div a:hover,.member a[href^="mailto:"]:hover,.service .nav-link:hover{color:#0a0303}
   .view:hover:before,.up:hover,.magnifier:hover{filter:invert(1)}
   .nav-link:not([aria-current]):hover:before,.nav-link:not([aria-current]):focus-visible:before{background-image:url(assets/ui/arrow-black.svg)}
   .close:hover{filter:invert(1)}
   .primary [aria-current]:hover{color:var(--accent)}
   .tile:hover .caption{opacity:1}
-  .location a:hover,.member a:hover,.related>a:hover{color:#888}
-  .back:hover{translate:-5px 0}
+  .related>a:hover{color:var(--grey)}
+  .prev:hover,.next:hover{filter:invert(.15)}
 }
 @media(max-width:1120px){
   .primary .nav-link{padding-right:clamp(0px,calc(12vw - 98px),40px)}
@@ -199,13 +201,15 @@ button.close{--icon:url(assets/ui/close-product-2.svg);position:absolute;top:40p
   #search{padding-top:28px}
   .caption{font-size:15px}
   .overview .caption{font-size:clamp(15px,4.62vw,18px)}
+  #choices{gap:45px}
+  .categories .category:first-child{padding-right:52px}
 }
-@media(min-width:821px) and (max-height:740px){
+@media(width > 820px){
   .case{height:auto;min-height:100svh;grid-template-rows:minmax(100svh,auto)}
   .hero-art{position:relative}
   .hero-art img{position:absolute;inset:0}
   .story{min-height:100svh;grid-template-rows:auto minmax(65px,1fr) auto}
-  .story img{max-height:min(26svh,205px)}
+  .story img{max-height:clamp(155px,26svh,320px)}
 }
 @media(prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}

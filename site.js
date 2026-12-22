@@ -14,6 +14,20 @@
   const icon=t=>({Produkt:'product',Grafik:'plus-graphic-new',Szenografie:'scenography'})[t]||'arrow-black';
   let data,projects,selection;
   const videos=new Map();
+  // The CMS data arrives after navigation, so native scroll restoration may run
+  // while the page is empty. Remember where the outgoing link was on screen.
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const link=e.target.closest('a[href]');
+    if(!link||link.origin!==location.origin||link.pathname!==location.pathname)return;
+    if(link.hash==='#nav'&&link.search===location.search){
+      e.preventDefault();go(mobile.matches?'#start':'#nav');return;
+    }
+    const box=link.getBoundingClientRect();
+    history.replaceState({...history.state,returnTo:{
+      href:link.getAttribute('href'),top:box.top,y:scrollY,width:innerWidth
+    }},'');
+  });
   function add(p,tag,cls='',text){
     const el=document.createElement(tag);el.className=cls;
     if(text!=null)el.textContent=text;
@@ -161,7 +175,11 @@
     button(intro,'down','Weiter',()=>go('#start'));
     menuButton(intro,'floating');
   }
-  function go(selector){$(selector)?.scrollIntoView({behavior:reduce.matches?'auto':'smooth'})}
+  function go(selector){
+    if(selector==='#nav'&&$('.overview')){
+      scrollTo({top:$('.overview').offsetTop-90,behavior:reduce.matches?'auto':'smooth'});
+    }else $(selector)?.scrollIntoView({behavior:reduce.matches?'auto':'smooth'});
+  }
   function lead(){
     const entry=add(mount,'section','lead');entry.id='start';
     const text=add(entry,'h1','','Büro für ');
@@ -266,10 +284,9 @@
     still(b,block.image,block.title);add(b,'h3','',block.title);
     for(const s of (block.text||'').split('\n')){
       const line=add(b,'div'),v=s.replace(/^\([ET]\)\s*/,'');
-      line.append(s.slice(0,s.indexOf(v)));
-      if(v.includes('@'))anchor(line,'',v,'mailto:'+v);
-      else if(s.includes('(T)'))anchor(line,'',v,'tel:'+v.replace('(0)','').replace(/[^+\d]/g,''));
-      else line.append(v);
+      if(v.includes('@'))anchor(line,'',s,'mailto:'+v);
+      else if(s.includes('(T)'))anchor(line,'',s,'tel:'+v.replace('(0)','').replace(/[^+\d]/g,''));
+      else line.append(s);
     }
   }
   function info(){
@@ -293,7 +310,8 @@
     const hero=add(mount,'header','case');
     const heroArt=add(hero,'picture','hero-art');
     const poster=p.hero||cover(p);
-    const variant=p.id==='seria-grischuna'&&p.hero===data.pages.home[0]?.image?data.pages.home[0]?.mobileImage:null;
+    const variant=p.id==='seria-grischuna'&&p.hero==='assets/images/af0a68b45b094677.png'&&
+      data.pages.home[0]?.image==='assets/images/c1b9ff81ad1176e5.png'?data.pages.home[0].mobileImage:null;
     if(variant){const source=add(heroArt,'source');source.media=mobile.media;source.srcset=variant}
     still(heroArt,poster,p.title,true);
     button(hero,'down','Weiter',()=>go('#story'));
@@ -387,7 +405,15 @@
     else if(view==='index')index();
     else if(view==='grid'||tag)gridView();
     else overview();
-    if(['#nav','#top','#start'].includes(location.hash)){
+    const last=history.state?.returnTo;
+    if(last){
+      const link=Array.from(mount.querySelectorAll('a[href]')).find(a=>
+        a.getAttribute('href')===last.href&&a.offsetWidth);
+      const y=link&&last.width===innerWidth&&link.matches('.tile,.directory a')?
+        scrollY+link.getBoundingClientRect().top-last.top:last.y;
+      scrollTo({top:y,behavior:'instant'});
+      history.replaceState({...history.state,returnTo:null},'');
+    }else if(['#nav','#top','#start'].includes(location.hash)){
       const target=location.hash==='#nav'&&mobile.matches?'#start':location.hash;
       $(target)?.scrollIntoView();
     }
