@@ -31,6 +31,11 @@
 
   const isLocal = value => typeof value === 'string' && value.startsWith('idb:');
   const file = id => transact('readonly', store => store.get(id));
+  // Listing keys avoids loading every uploaded film into memory.
+  async function uploads() {
+    const keys = await transact('readonly', store => store.getAllKeys());
+    return keys.filter(isLocal).map(url => ({url}));
+  }
   async function upload(media) {
     const id = 'idb:' + crypto.randomUUID() + '/' + encodeURIComponent(media.name);
     await transact('readwrite', store => store.put(media, id));
@@ -56,13 +61,17 @@
     const raw = read();
     if (!raw) return null;
     try {
+      // The public preview only needs active projects, even when a trashed file is missing.
+      const content = JSON.parse(raw);
+      delete content.trash;
+      const active = JSON.stringify(content);
       const ids = new Set();
-      JSON.parse(raw, (_, value) => {
+      JSON.parse(active, (_, value) => {
         if (isLocal(value)) ids.add(value);
         return value;
       });
       await Promise.all([...ids].map(resolve));
-      return JSON.parse(raw, (_, value) => urls.get(value) || value);
+      return JSON.parse(active, (_, value) => urls.get(value) || value);
     } catch (error) {
       console.warn('The local preview could not be loaded.', error);
       return null;
@@ -77,7 +86,7 @@
   }
 
   window.AtelierPreview = {
-    root, load, read, upload, resolve, reset, isLocal, file,
+    root, load, read, upload, uploads, resolve, reset, isLocal, file,
     save(site) { localStorage.setItem(key, JSON.stringify(site)); }
   };
 })();

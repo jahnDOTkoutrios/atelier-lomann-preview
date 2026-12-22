@@ -1,23 +1,35 @@
 <!doctype html>
-<html lang="de" data-mode="preview">
+<html lang="de-CH" data-mode="preview">
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
+  <meta name="application-name" content="Atelier Lomann">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Atelier Lomann, Büro für Produktdesign, Grafikdesign und Szenografie in Regensdorf.">
   <title>ATELIER LOMANN</title>
   <link rel="icon" href="assets/ui/Group-440.svg">
   <link rel="preload" href="assets/mono.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" as="image" href="assets/ui/close-product-2.svg">
-  <link rel="stylesheet" href="site.css?v=bbb46221e831">
-  <script defer src="admin/demo.js?v=c463b3c17c0d"></script>
-  <script defer src="site.js?v=a7ef3c64548b"></script>
+  <link rel="stylesheet" href="site.css?v=aea9dbc0fabc">
+  <script defer src="admin/demo.js?v=9ff395ae50b4"></script>
+  <script defer src="metadata.js?v=3e366bc5491e"></script>
+  <script defer src="site.js?v=30b6d937937c"></script>
 </head>
 <body>
-  <main id="site"><noscript>Bitte JavaScript aktivieren.</noscript></main>
+  <main id="site" tabindex="-1"><noscript>Bitte JavaScript aktivieren.</noscript></main>
   <dialog id="drawer" aria-label="Navigation"><button class="close" aria-label="Schliessen" autofocus></button><div id="choices"></div></dialog>
   <dialog id="search" aria-label="Projekte suchen">
-    <form><input placeholder="SUCHE" aria-label="Suche" type="search" autocomplete="off" autofocus><button type="button" aria-label="Schliessen" class="close"></button></form>
+    <header>
+      <form role="search">
+        <input placeholder="SUCHE" aria-label="Suche" aria-controls="results" type="search" autocomplete="off" autocorrect="off" enterkeyhint="go" autofocus>
+        <button type="button" class="clear" hidden>Löschen</button>
+        <button type="button" aria-label="Schliessen" class="close"></button>
+      </form>
+      <div class="search-tools">
+        <div class="search-tags" role="group" aria-label="Kategorie"></div>
+        <div class="count" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </header>
     <div id="results" class="grid"></div>
   </dialog>
   <dialog id="lightbox" aria-label="Bildansicht"><button class="close" autofocus aria-label="Schliessen"></button>

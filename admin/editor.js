@@ -95,7 +95,7 @@
   function login() {
     site = null;
     changed = false;
-    $('nav').hidden = more.hidden = true;
+    $('nav').hidden = more.hidden = $('#backup').hidden = true;
     main.innerHTML = '<form class="signin"><h1>Sign in</h1>' +
       '<label class="field"><span>Password</span><input type="password" required autocomplete="current-password" autofocus></label>' +
       '<p class="error" role="alert" hidden></p><button class="button primary">Sign in</button></form>';
@@ -118,7 +118,7 @@
   }
   async function reauthenticate() {
     const dialog = document.createElement('dialog');
-    dialog.innerHTML = '<form method="dialog"><h2>Sign in again</h2><p>Your edits are still here. Sign in to continue.</p>' +
+    dialog.innerHTML = '<form method="dialog"><h2>Sign in again</h2><p>Your edits are still here.</p>' +
       '<label class="field"><span>Password</span><input type="password" required autocomplete="current-password"></label>' +
       '<div class="buttons"><button class="button primary" value="yes">Sign in</button><button value="no" formnovalidate class="button">Cancel</button></div></form>';
     document.body.append(dialog);
@@ -142,7 +142,7 @@
   function openEditor(content) {
     if (!content || !Array.isArray(content.projects)) throw new Error('This copy of the project list is unreadable.');
     site = content;
-    $('nav').hidden = more.hidden = false;
+    $('nav').hidden = more.hidden = $('#backup').hidden = false;
     $('#demo-badge').hidden = $('#reset').hidden = !demo;
     $('#logout').hidden = demo;
     showList();
@@ -163,7 +163,7 @@
       }
       site = next;
       showList(true);
-      message(demo ? 'Saved to this browser. View site to preview.' : verb);
+      message(demo ? 'Preview saved in this browser.' : verb);
     } catch (error) {
       message(error.status === 409 ? 'Someone else saved first. Reload before editing the latest copy.' : error.message, 8500);
     } finally { busy = false; main.inert = false; }
@@ -173,7 +173,13 @@
     if (!event.target.closest('summary')) more.open = false;
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') more.open = false;
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      if (more.open) more.open = false;
+      else if (!busy && !uploading && event.target.type !== 'search') {
+        const cancel = $('#select[aria-pressed=true]');
+        if (cancel) { cancel.click(); cancel.focus(); }
+      }
+    }
   });
   $('#logout').onclick = async () => {
     if (!await mayLeave()) return;
@@ -197,7 +203,6 @@
     $('[data-tab="projects"]').click();
   };
 
-  const demoNote = () => demo ? '<p class="demo-copy">Changes are saved in this browser only. Select View site to see your edits.</p>' : '';
   const saveLabel = () => demo ? 'Save preview' : 'Publish';
   const client = project => project.credits?.find(c => /^(kunde|client)$/i.test(c.label))?.value;
   const pages = () => Object.keys(site.pages || {});
@@ -208,36 +213,136 @@
     $('#preview').href = '../';
     document.title = pageName(tab) + ' · Atelier Lomann';
     for (const button of $$('nav button')) {
-      if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+      if (button.dataset.tab === (tab === 'trash' ? 'projects' : tab)) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
-    if (tab === 'pages') {
+    if (tab === 'media') mediaLibrary(main);
+    else if (tab === 'pages') {
       main.innerHTML = '<div class="toolbar"><h1>Pages<span class="count">' + pages().length + '</span></h1></div>' +
-        demoNote() + '<section>' + pages().map(key => '<button class="page" data-key="' + esc(key) + '">' +
+        '<section>' + pages().map(key => '<button class="page" data-key="' + esc(key) + '">' +
           esc(pageName(key)) + icon('arrow') + '</button>').join('') + '</section>';
       for (const button of $$('.page', main)) button.onclick = () => editPage(button.dataset.key);
     } else projects();
     window.scrollTo(0, restore ? listY : 0);
   }
+  // Reconstruct the full order first so separate and partial restores keep their slots.
+  async function moveProjects(ids, restoring) {
+    if (!ids.size || busy || uploading) return;
+    const entries = site.trash || [];
+    const full = [...site.projects];
+    for (const entry of [...entries].sort((a, b) => a.index - b.index)) {
+      full.splice(entry.index, 0, entry.project);
+    }
+    const count = ids.size;
+    const subject = count === 1 ? '“' + full.find(p => ids.has(p.id)).title + '”' : count + ' projects';
+    const title = restoring ? 'Restore ' + subject + '?' : 'Move ' + subject + ' to Trash?';
+    const detail = restoring ? 'Previous visibility settings will apply.' :
+      (changed ? 'Unsaved edits will be discarded. ' : '') + 'You can restore from Trash. Media files will be kept.';
+    if (!await confirmAction(title, detail, restoring ? 'Restore' : 'Move to Trash')) return;
+    const deletedAt = new Date().toISOString();
+    let trash;
+    if (restoring) {
+      trash = entries.filter(entry => !ids.has(entry.project.id));
+    } else {
+      const moved = [];
+      full.forEach((project, index) => {
+        if (ids.has(project.id)) moved.push({project, index, deletedAt,
+          beforeId:full[index - 1]?.id ?? null, afterId:full[index + 1]?.id ?? null});
+      });
+      trash = [...moved, ...entries];
+    }
+    const excluded = new Set(trash.map(entry => entry.project.id));
+    const projects = full.filter(project => !excluded.has(project.id));
+    listY = scrollY;
+    await save({...site, projects, trash}, (count === 1 ? 'Project' : count + ' projects') +
+      (restoring ? ' restored' : ' moved to Trash'));
+  }
+
   function projects() {
-    main.innerHTML = '<div class="toolbar"><h1>Projects<span class="count"></span></h1>' +
+    const restoring = tab === 'trash';
+    const trash = site.trash || [];
+    const ordered = restoring ? trash.map(entry => entry.project) : [...site.projects];
+    let selecting = restoring, anchor = null;
+    const selected = new Set();
+    main.innerHTML = '<div class="toolbar projects-toolbar"><div class="list-heading"><h1>' +
+      (restoring ? 'Trash' : 'Projects') + '<span class="count"></span></h1>' +
+      '<button id="switch-list">' + (restoring ? icon('back') + 'Projects' :
+        icon('trash') + 'Trash' + (trash.length ? ' (' + trash.length + ')' : '')) + '</button></div>' +
       '<div class="tools"><label class="search">' + icon('search') +
-      '<input type="search" placeholder="Search projects" aria-label="Search projects" value="' + esc(search) + '"></label>' +
-      '<button id="add" class="button primary">' + icon('plus') + 'New project</button></div></div>' +
-      demoNote() + '<div class="actions" hidden><p>Order changed</p><div class="buttons">' +
+      '<input type="search" placeholder="Search" aria-label="Search projects" value="' + esc(search) + '"></label>' +
+      (restoring ? '' : '<button id="select" class="button" aria-pressed="false">Select</button>' +
+        '<button id="add" class="button primary" aria-label="New project">' + icon('plus') + '<span>New project</span></button>') +
+      '</div></div>' +
+      '<div class="actions order-bar" hidden><p>Order changed</p><div class="buttons">' +
       '<button id="cancel" class="button">Cancel</button><button id="order" class="button active">' + saveLabel() +
-      '</button></div></div><div class="row columns" aria-hidden="true"><span></span><span class="order">No.</span>' +
+      '</button></div></div>' +
+      '<div class="actions bulk" hidden><label><input type="checkbox" id="select-all" aria-label="Select all visible projects">All</label>' +
+      '<span role="status" id="selected-count"></span><button class="button" id="move-projects" disabled>' +
+      (restoring ? 'Restore' : 'Move to Trash') + '</button></div>' +
+      '<div class="row columns" aria-hidden="true"><span></span><span class="order">No.</span>' +
       '<span>Preview</span><span>Project</span><span class="tags">Categories</span><span></span></div><div id="rows"></div>';
-    const rows = $('#rows');
-    const query = $('input[type="search"]');
-    const ordered = [...site.projects];
+    const rows = $('#rows'), query = $('input[type="search"]');
+    const all = $('#select-all'), select = $('#select'), action = $('#move-projects');
+    action.classList.toggle('discard', !restoring);
+    $('#switch-list').onclick = async () => {
+      if (!await mayLeave()) return;
+      tab = restoring ? 'projects' : 'trash';
+      search = '';
+      showList();
+    };
+    function syncSelection() {
+      const visible = $$('.row', rows);
+      $('.bulk').hidden = !selecting || !visible.length;
+      if (select) {
+        select.disabled = changed || !ordered.length;
+        select.textContent = selecting ? 'Cancel' : 'Select';
+        select.setAttribute('aria-pressed', String(selecting));
+        $('#add').hidden = selecting;
+      }
+      if (!selecting) return;
+      all.checked = !!visible.length && selected.size === visible.length;
+      all.indeterminate = selected.size > 0 && !all.checked;
+      action.disabled = !selected.size;
+      $('#selected-count').textContent = selected.size + ' selected';
+      for (const row of visible) {
+        const checked = selected.has(ordered[Number(row.dataset.index)].id);
+        $('.pick', row).checked = checked;
+        row.classList.toggle('selected', checked);
+      }
+    }
+    function setSelected(row, value, range) {
+      const visible = $$('.row', rows);
+      const start = range && anchor ? visible.indexOf(anchor) : visible.indexOf(row);
+      const end = visible.indexOf(row);
+      for (const item of visible.slice(Math.min(start, end), Math.max(start, end) + 1)) {
+        const id = ordered[Number(item.dataset.index)].id;
+        if (value) selected.add(id);
+        else selected.delete(id);
+      }
+      anchor = row;
+      syncSelection();
+    }
+    if (select) select.onclick = () => {
+      selecting = !selecting;
+      render();
+    };
+    all.onchange = () => {
+      anchor = null;
+      selected.clear();
+      if (all.checked) for (const row of $$('.row', rows)) selected.add(ordered[Number(row.dataset.index)].id);
+      syncSelection();
+    };
+    action.onclick = () => moveProjects(new Set(selected), restoring);
     const position = i => String(i + 1).padStart(2, '0');
-    $('#add').onclick = async () => { if (await mayLeave()) editProject(-1); };
+    if (!restoring) $('#add').onclick = async () => { if (await mayLeave()) editProject(-1); };
     query.oninput = () => { search = query.value; render(); };
     $('#order').onclick = () => { listY = scrollY; save({...site, projects:ordered}, 'Order published'); };
     $('#cancel').onclick = () => { listY = scrollY; showList(true); };
 
     function render() {
+      // Selection is scoped to the visible search results.
+      selected.clear();
+      anchor = null;
       const term = search.trim().toLowerCase();
       rows.innerHTML = ordered.map((project, index) => {
         const {title, tags, year, credits} = project;
@@ -245,16 +350,19 @@
         const haystack = [title, project.heading, project.description, ...tags, year, ...credits.map(c => c.value)].join(' ').toLowerCase();
         if (term && !haystack.includes(term)) return '';
         return '<div class="row" data-index="' + index + '">' +
-          '<button class="handle" aria-label="Reorder ' + esc(title) + '" title="Drag to reorder, or press ↑ or ↓" ' +
-          (term ? 'disabled' : '') + '>' + icon('handle') + '</button>' +
+          (selecting ? '<input class="pick" type="checkbox" aria-label="Select ' + esc(title) + '">' :
+            '<button class="handle" aria-label="Reorder ' + esc(title) + '" title="Drag to reorder, or press ↑ or ↓" ' +
+            (term ? 'disabled' : '') + '>' + icon('handle') + '</button>') +
           '<span class="order">' + position(index) + '</span>' +
           '<span class="thumb"><img alt="" loading="lazy" decoding="async"></span>' +
-          '<button class="row-title">' + esc(title) + (details ? '<small>' + esc(details) + '</small>' : '') + '</button>' +
+          (selecting ? '<span class="row-title">' : '<button class="row-title">') + esc(title) +
+          (details ? '<small>' + esc(details) + '</small>' : '') + (selecting ? '</span>' : '</button>') +
           '<span class="tags">' + tags.map(tag => '<span>' + swatch(tag) + esc(tag) + '</span>').join('') + '</span>' +
-          icon('arrow') + '</div>';
+          (selecting ? '' : icon('arrow')) + '</div>';
       }).join('');
       $('.count').textContent = rows.children.length;
-      if (!rows.children.length) rows.innerHTML = '<p class="empty subtle">' + (term ? 'No matching projects.' : 'Add your first project to get started.') + '</p>';
+      syncSelection();
+      if (!rows.children.length) rows.innerHTML = '<p class="empty subtle">' + (term ? 'No matching projects.' : restoring ? 'Trash is empty.' : 'No projects yet.') + '</p>';
       for (const row of $$('.row', rows)) {
         const index = Number(row.dataset.index);
         const project = ordered[index];
@@ -263,6 +371,10 @@
         const thumb = smallCover || project.image || project.gallery?.find(p => !p.video && !isMovie(p.src))?.src || project.hero || '';
         if (thumb) source(thumb).then(url => { image.src = url; }).catch(() => image.hidden = true);
         image.onerror = () => image.hidden = true;
+        if (selecting) {
+          row.onclick = event => setSelected(row, !selected.has(project.id), event.shiftKey);
+          continue;
+        }
         if (project.animation) hoverPreview(row, project.animation);
         $('.row-title', row).onclick = async () => {
           if (await mayLeave()) editProject(site.projects.indexOf(project));
@@ -303,7 +415,7 @@
       if (to === from || to < 0 || to >= ordered.length) return false;
       ordered.splice(to, 0, ordered.splice(from, 1)[0]);
       changed = ordered.some((project, i) => project !== site.projects[i]);
-      $('.actions', main).hidden = !changed;
+      $('.order-bar', main).hidden = !changed;
       render();
       return true;
     }
@@ -380,31 +492,306 @@
     if (submit) submit.disabled = uploading > 0 || !changed;
   }
 
+  const thumbnail = url => site.projects.find(p => p.coverSet?.original === url)?.coverSet?.[224] || url;
+  const imageTypes = '.jpg,.jpeg,.png,.webp,.gif,.avif';
+  const videoTypes = '.mp4,.m4v,.webm,.mov';
+  const mediaTypes = imageTypes + ',' + videoTypes;
+  const accepts = (file, extensions) => extensions.split(',').includes('.' + file.name.split('.').pop().toLowerCase());
+  function filename(url) {
+    const name = url.split(/[?#]/)[0].split('/').pop() || url;
+    try { return decodeURIComponent(name); } catch { return name; }
+  }
+
+  // Index original URLs, not generated thumbnails or temporary object URLs.
+  // Multiple roles and projects can share the same file.
+  function catalog(uploads) {
+    const items = new Map();
+    function add(url, owner, role, poster, name) {
+      if (!url || typeof url !== 'string') return;
+      if (!items.has(url)) {
+        items.set(url, {url, name:name || filename(url), video:isMovie(url), uses:[]});
+      }
+      const item = items.get(url);
+      if (owner) item.uses.push({owner, role});
+      if (poster && poster !== url) item.poster ||= poster;
+    }
+    for (const file of uploads) add(file.url, '', '', '', file.name);
+    // Keep original media selectable and show which files a restore would use.
+    const archived = (site.trash || []).map(({project}) => ({...project, title:project.title + ' · Trash'}));
+    for (const p of [...site.projects, ...archived]) {
+      add(p.image, p.title, 'Cover');
+      add(p.animation, p.title, 'Hover', p.image);
+      add(p.hero, p.title, 'Opening image');
+      add(p.symbol, p.title, 'Symbol');
+      p.gallery?.forEach((photo, i) => {
+        add(photo.src, p.title, 'Gallery ' + (i + 1) + (photo.alt ? ' · ' + photo.alt : ''), p.image);
+        if (photo.video && items.has(photo.src)) items.get(photo.src).video = true;
+      });
+    }
+    for (const [page, sections] of Object.entries(site.pages)) {
+      sections.forEach((section, i) => {
+        const title = pageName(page) + ' · ' + (section.title || 'Section ' + (i + 1));
+        add(section.image, title, 'Image');
+        add(section.mobileImage, title, 'Phone image');
+      });
+    }
+    return [...items.values()];
+  }
+
+  function mediaDialog(kind) {
+    const dialog = document.createElement('dialog');
+    dialog.className = kind;
+    dialog.setAttribute('aria-labelledby', kind + '-title');
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    return dialog;
+  }
+
+  async function inspectMedia(item) {
+    const dialog = mediaDialog('inspect');
+    dialog.innerHTML = '<div class="inspect-head"><h2 id="inspect-title">' + esc(item.name) + '</h2>' +
+      '<button class="dismiss" aria-label="Close preview">' + icon('close') + '</button></div>' +
+      '<div class="asset-frame"></div><div class="usage">' +
+      (item.uses.length ? item.uses.map(use => '<div>' + esc(use.owner) + '<small>' + esc(use.role) + '</small></div>').join('')
+        : 'Unused · Choose this file from the library in a project or page.') + '</div>';
+    $('.dismiss', dialog).onclick = () => dialog.close();
+    dialog.showModal();
+    const frame = $('.asset-frame', dialog);
+    const fail = () => { frame.textContent = 'Preview unavailable'; };
+    try {
+      const url = await source(item.url);
+      if (!dialog.isConnected) return;
+      const media = document.createElement(item.video ? 'video' : 'img');
+      media.title = item.name;
+      if (item.video) media.controls = media.playsInline = true;
+      else media.alt = item.name;
+      media.onerror = fail;
+      media.src = url;
+      frame.append(media);
+    } catch { fail(); }
+  }
+
+  function chooseMedia(label, options) {
+    if (busy || uploading) return;
+    const dialog = mediaDialog('picker');
+    mediaLibrary(dialog, {label, ...options});
+    dialog.showModal();
+  }
+
+  async function mediaLibrary(host, {label, accept = mediaTypes, multiple = false, use} = {}) {
+    const picking = !!use;
+    const root = document.createElement('section');
+    root.className = 'library';
+    host.replaceChildren(root);
+    const kinds = accept === mediaTypes ? [['all','All'],['image','Images'],['video','Videos']] :
+      [accept === imageTypes ? ['image','Images'] : ['video','Videos']];
+    const title = picking ? label : 'Media';
+    root.innerHTML =
+      '<div class="toolbar"><h1 id="picker-title">' + esc(title) + '<span class="count"></span></h1>' +
+        '<div class="tools"><label class="search">' + icon('search') +
+        '<input type="search" placeholder="Search" aria-label="Search media"></label>' +
+        '<input type="file" class="library-files" accept="' + accept + '" multiple hidden>' +
+        '<button class="button primary library-upload">' + icon('upload') + 'Upload</button></div>' +
+        (picking ? '<button class="dismiss" aria-label="Cancel">' + icon('close') + '</button>' : '') +
+      '</div>' +
+      '<div class="library-filters">' +
+        [...kinds,['uploads','Uploads'],['unused','Unused']].map(([key,text]) =>
+          '<button type="button" data-filter="' + key + '">' + text + '</button>').join('') +
+        '</div>' +
+      '<div class="library-status" role="status">Loading media…</div>' +
+      '<div class="library-scroll"><div class="library-grid"></div><button class="button show-more" hidden>Show more</button></div>' +
+      (picking ? '<div class="selection"><span aria-live="polite"></span><button class="button active attach" disabled>' +
+        (multiple ? 'Add to gallery' : 'Use file') + '</button></div>' : '');
+    const input = $('.library-files', root), uploadButton = $('.library-upload', root);
+    const query = $('input[type=search]', root), grid = $('.library-grid', root);
+    const status = $('.library-status', root), moreFiles = $('.show-more', root);
+    const selected = new Set();
+    let filter = kinds[0][0], files = [], items = [], limit = 48, sending = false;
+    const close = () => { if (!sending) host.close(); };
+    if (picking) {
+      $('.dismiss', root).onclick = close;
+      host.oncancel = e => { if (sending) e.preventDefault(); };
+      $('.attach', root).onclick = () => {
+        if (!selected.size || sending) return;
+        close();
+        use([...selected]);
+      };
+    }
+    function syncSelection() {
+      if (!picking) return;
+      const paths = [...selected];
+      $('.selection span', root).textContent = multiple ? paths.length + ' selected' :
+        (paths.length ? items.find(item => item.url === paths[0])?.name : 'Select one file');
+      $('.attach', root).disabled = !paths.length || sending;
+      for (const button of $$('.media-tile', grid)) {
+        const index = paths.indexOf(button.dataset.url);
+        button.setAttribute('aria-pressed', String(index >= 0));
+        $('.marker', button).textContent = index < 0 ? '' : index + 1;
+      }
+    }
+    function render() {
+      const terms = query.value.trim().toLowerCase().split(/\s+/);
+      const matches = items.filter(item => {
+        if (accept === imageTypes && item.video || accept === videoTypes && !item.video) return false;
+        if (filter === 'image' && item.video || filter === 'video' && !item.video) return false;
+        if (filter === 'uploads' && !item.uploaded || filter === 'unused' && item.uses.length) return false;
+        const text = [item.name, item.url, ...item.uses.flatMap(u => [u.owner,u.role])].join(' ').toLowerCase();
+        return terms.every(term => text.includes(term));
+      });
+      for (const button of $$('[data-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+      $('.count', root).textContent = matches.length;
+      grid.replaceChildren();
+      if (!matches.length) grid.innerHTML = '<p class="empty subtle">No matching files.</p>';
+      for (const item of matches.slice(0, limit)) {
+        const tile = document.createElement('button');
+        const first = item.uses[0];
+        const name = first && !item.uploaded ? first.owner : item.name;
+        const detail = first ? first.role + (item.uses.length > 1 ? ' +' + (item.uses.length - 1) : '') : 'Unused';
+        tile.className = 'media-tile';
+        tile.dataset.url = item.url;
+        tile.title = item.name;
+        tile.innerHTML = '<span class="media-thumb">' + (item.video ? '<span class="play">' + icon('play') + '</span>' : '') +
+          '<span class="marker"></span></span><span class="media-name">' + esc(name) + '</span>' +
+          '<small>' + esc(detail) + ' · ' + (item.video ? 'Video' : 'Image') + '</small>';
+        tile.onclick = () => {
+          if (!picking) return inspectMedia(item);
+          if (selected.has(item.url)) selected.delete(item.url);
+          else {
+            if (!multiple) selected.clear();
+            selected.add(item.url);
+          }
+          syncSelection();
+        };
+        grid.append(tile);
+        // Poster images stand in for films. Never preload a grid of video files.
+        const thumb = item.video ? item.poster : item.url;
+        if (!thumb) continue;
+        const frame = $('.media-thumb', tile);
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.alt = '';
+        img.decoding = 'async';
+        img.onerror = () => img.remove();
+        frame.prepend(img);
+        source(thumbnail(thumb)).then(url => { if (tile.isConnected) img.src = url; }).catch(() => img.remove());
+      }
+      moreFiles.hidden = matches.length <= limit;
+      syncSelection();
+    }
+    function refresh() {
+      items = catalog(files);
+      const uploads = new Set(files.map(file => file.url));
+      items.forEach(item => { item.uploaded = uploads.has(item.url); });
+      render();
+    }
+    function reset() {
+      limit = 48;
+      $('.library-scroll', root).scrollTop = 0;
+      render();
+    }
+    query.oninput = reset;
+    moreFiles.onclick = () => { limit += 48; render(); };
+    for (const button of $$('[data-filter]', root)) button.onclick = () => {
+      filter = button.dataset.filter;
+      reset();
+    };
+    async function receive(batch) {
+      const incoming = [...batch];
+      input.value = '';
+      if (sending || uploading || !incoming.length) return;
+      uploading++;
+      sending = uploadButton.disabled = true;
+      refreshPublish();
+      syncSelection();
+      const failed = [], added = [];
+      try {
+        for (const [i, file] of incoming.entries()) {
+          const text = 'Uploading ' + (i + 1) + ' of ' + incoming.length;
+          status.textContent = text;
+          if (!accepts(file, accept)) {
+            failed.push(file.name + ' · Unsupported format');
+            continue;
+          }
+          try {
+            const url = await sendFile(file, n => { status.textContent = text + ' · ' + n + '%'; });
+            added.push({url, name:file.name});
+          } catch (error) { failed.push(file.name + ' · ' + error.message); }
+        }
+      } finally {
+        sending = uploadButton.disabled = false;
+        uploading--;
+        refreshPublish();
+      }
+      if (added.length) {
+        files.unshift(...added);
+        if (picking && !multiple) selected.clear();
+        if (picking) for (const file of multiple ? added : added.slice(0,1)) selected.add(file.url);
+        filter = kinds[0][0];
+        query.value = '';
+        limit = 48;
+        $('.library-scroll', root).scrollTop = 0;
+      }
+      status.textContent = failed.length ? failed.join(' · ') : added.length + (added.length === 1 ? ' file uploaded' : ' files uploaded');
+      refresh();
+    }
+    uploadButton.onclick = () => input.click();
+    input.onchange = () => receive(input.files);
+    root.ondragover = event => {
+      event.preventDefault();
+      if (event.dataTransfer.types.includes('Files')) root.classList.add('over');
+    };
+    root.ondragleave = event => { if (!root.contains(event.relatedTarget)) root.classList.remove('over'); };
+    root.ondrop = event => {
+      event.preventDefault();
+      root.classList.remove('over');
+      receive(event.dataTransfer.files);
+    };
+    uploadButton.disabled = true;
+    try {
+      const listed = demo ? await preview.uploads() : (await post('media', {})).items;
+      if (!root.isConnected) return;
+      files.push(...listed);
+      status.textContent = '';
+    } catch (error) {
+      status.textContent = 'Could not list uploads. ' + error.message;
+    }
+    uploadButton.disabled = false;
+    if (root.isConnected) refresh();
+  }
+
   function asset(container, data, key, label, {wide = false, motion = false, onUpdate} = {}) {
     const node = document.createElement('div');
     node.className = 'asset' + (wide ? ' wide' : '');
+    node.setAttribute('role', 'group');
+    node.setAttribute('aria-label', label);
     const extensions = motion ? mediaTypes : imageTypes;
-    node.innerHTML = '<div class="asset-label">' + esc(label) + '<button type="button" class="replace">Replace</button></div>' +
+    const type = extensions === imageTypes ? 'image' : extensions === videoTypes ? 'video' : 'image or video';
+    node.innerHTML = '<div class="asset-label">' + esc(label) + '</div>' +
       '<input type="file" accept="' + extensions + '" aria-label="Upload ' + esc(label) + '" hidden>' +
-      '<div class="asset-frame"></div><div class="asset-tools"><button type="button" class="link">Use link</button>' +
-      '<button type="button" class="remove">Remove</button></div><div class="url" hidden>' +
-      '<input aria-label="' + esc(label) + ' link" placeholder="https://…" autocomplete="off"></div>' +
+      '<div class="asset-stage"><div class="asset-frame"></div>' +
+      '<div class="asset-actions">' +
+      '<button type="button" class="replace">' + icon('upload') + 'Upload new</button>' +
+      '<button type="button" class="remove">' + icon('close') + 'Remove</button></div></div>' +
+      '<div class="asset-tools"><button type="button" class="browse">' + icon('library') + 'Library</button>' +
+      '<button type="button" class="link">Use link</button></div>' +
+      '<div class="url" hidden><input aria-label="' + esc(label) + ' link" placeholder="https://…" autocomplete="off"></div>' +
       '<div class="upload" role="status" hidden></div>';
     container.append(node);
     const drop = $('.asset-frame', node), picker = $('[type=file]', node);
-    const replace = $('.replace', node), remove = $('.remove', node);
+    const stage = $('.asset-stage', node), actions = $('.asset-actions', stage);
+    const replace = $('.replace', actions), remove = $('.remove', actions);
     const address = $('.url input', node), link = $('.link', node), progress = $('.upload', node);
     const problem = () => { drop.innerHTML = '<span>Preview unavailable</span>'; };
     async function render() {
       const value = data[key];
+      actions.hidden = !value && key !== 'src';
       replace.hidden = !value;
-      remove.hidden = !value || key === 'src';
       link.textContent = value && !preview.isLocal(value) ? 'Edit link' : 'Use link';
       address.value = preview.isLocal(value) ? '' : value || '';
       address.setCustomValidity('');
       drop.replaceChildren();
       if (!value) {
-        drop.innerHTML = '<button type="button">' + icon('plus') + 'Upload or drop</button>';
+        drop.innerHTML = '<button type="button" aria-label="Upload ' + type + '" title="Upload or drop ' + type + '">' + icon('upload') + 'Upload</button>';
         $('button', drop).onclick = () => picker.click();
         return;
       }
@@ -434,7 +821,7 @@
         media.onerror = () => { if (drop.contains(media)) problem(); };
         media.src = url;
         drop.replaceChildren(media);
-      } catch { problem(); }
+      } catch { if (value === data[key]) problem(); }
     }
     function update(value) {
       data[key] = value;
@@ -465,20 +852,40 @@
         if (address.reportValidity()) address.blur();
       }
     };
+    $('.browse', node).onclick = () => chooseMedia(label, {
+      accept:extensions,
+      use:([path]) => {
+        update(path);
+        address.parentNode.hidden = true;
+      }
+    });
     replace.onclick = () => picker.click();
-    remove.onclick = () => update('');
+    remove.onclick = async () => {
+      if (uploading || !await confirmAction('Remove ' + label.toLowerCase() + '?',
+        'Other uses of this file stay unchanged.', 'Remove')) return;
+      update('');
+      address.parentNode.hidden = true;
+      $('button', drop).focus();
+    };
     picker.onchange = () => receive(picker.files[0]);
-    drop.ondragover = event => { event.preventDefault(); drop.classList.add('over'); };
-    drop.ondragleave = () => drop.classList.remove('over');
-    drop.ondrop = event => {
+    stage.ondragover = event => {
+      if (!event.dataTransfer.types.includes('Files')) return;
       event.preventDefault();
-      drop.classList.remove('over');
+      stage.classList.add('over');
+    };
+    stage.ondragleave = event => {
+      if (!stage.contains(event.relatedTarget)) stage.classList.remove('over');
+    };
+    stage.ondrop = event => {
+      event.preventDefault();
+      stage.classList.remove('over');
       receive(event.dataTransfer.files[0]);
     };
     async function receive(file) {
       if (!file || node.inert) return;
       picker.value = '';
-      if (!extensions.split(',').includes('.' + file.name.split('.').pop().toLowerCase())) {
+      if (!accepts(file, extensions)) {
+        if (extensions === videoTypes) return message('Choose an MP4, M4V, WebM or MOV video.');
         return message(motion ? 'Choose a JPG, PNG, GIF, WebP, AVIF, MP4, WebM or MOV file.' : 'Choose a JPG, PNG, GIF, WebP or AVIF image.');
       }
       uploading++;
@@ -510,7 +917,7 @@
       '<button type="submit" id="publish" class="button active" disabled>' + saveLabel() + '</button></div></div>' +
       body + '</form>';
     const form = $('#edit');
-    form.addEventListener('input', dirty);
+    form.addEventListener('input', event => { if (event.target.type !== 'file') dirty(); });
     form.onsubmit = event => {
       event.preventDefault();
       if (changed && !busy && !uploading) submit(new FormData(form));
@@ -523,12 +930,10 @@
   function uniqueId(title) {
     const base = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
     let id = base, n = 2;
-    while (site.projects.some(p => p.id === id)) id = base + '-' + n++;
+    while (site.projects.some(p => p.id === id) || site.trash?.some(entry => entry.project.id === id)) id = base + '-' + n++;
     return id;
   }
   const layoutOf = photo => ({row:photo.row, width:photo.width, x:photo.x, offsetY:photo.offsetY});
-  const imageTypes = '.jpg,.jpeg,.png,.webp,.gif,.avif';
-  const mediaTypes = imageTypes + ',.mp4,.m4v,.webm,.mov';
   const percent = number => Number((number * 100).toFixed(4));
   const numbered = index => String(index + 1).padStart(2, '0');
 
@@ -648,7 +1053,7 @@
           '" title="Drag to reorder, or press ↑ or ↓">' + icon('handle') + numbered(i) + '</button>' +
           '<button type="button" class="earlier" aria-label="Move photo up"' + (!i ? ' disabled' : '') + '>↑</button>' +
           '<button type="button" class="later" aria-label="Move photo down"' + (i === photos.length - 1 ? ' disabled' : '') + '>↓</button>' +
-          '<button type="button" class="remove-section">Remove photo</button></div>' +
+          '</div>' +
           '<div class="photo-body"><div class="photo-media"></div><div class="photo-settings">' +
           field('Alternative text', 'alt', photo.alt, 'placeholder="Describe the image"') +
           '<label class="check"' + (i === 0 ? ' hidden' : '') + '><input type="checkbox" name="paired"' +
@@ -687,7 +1092,9 @@
         };
         $('.earlier', card).onclick = () => move(i, i - 1);
         $('.later', card).onclick = () => move(i, i + 1);
-        $('.remove-section', card).onclick = async () => {
+        const removePhoto = $('.asset-actions .remove', card);
+        removePhoto.classList.add('remove-section');
+        removePhoto.onclick = async () => {
           if (uploading || (photo.src && !await confirmAction('Remove item ' + (i + 1) + '?', 'This removes it from the gallery when you save.', 'Remove'))) return;
           const row = photo.row;
           photos.splice(i, 1);
@@ -738,7 +1145,7 @@
       if (busy || uploading || !files.length) return;
       const incoming = Array.from(files);
       picker.value = '';
-      if (incoming.some(f => !mediaTypes.split(',').includes('.' + f.name.split('.').pop().toLowerCase()))) {
+      if (incoming.some(f => !accepts(f, mediaTypes))) {
         return message('Choose JPG, PNG, GIF, WebP, AVIF, MP4, WebM or MOV files.');
       }
       uploading++;
@@ -778,6 +1185,20 @@
       drop.classList.remove('over');
       addFiles(e.dataTransfer.files);
     };
+    $('#gallery-library').onclick = () => chooseMedia('gallery', {
+      multiple:true,
+      use:paths => {
+        const first = photos.length;
+        for (const src of paths) {
+          const photo = {src, alt:'', width:1, x:0, row:nextRow()};
+          if (isMovie(src)) photo.video = true;
+          photos.push(photo);
+        }
+        dirty();
+        render(first);
+        list.children[first].scrollIntoView({block:'center'});
+      }
+    });
     $('#add-link').onclick = () => {
       if (uploading) return;
       photos.push({src:'', alt:'', width:1, x:0, row:nextRow()});
@@ -818,17 +1239,18 @@
       '<button type="button" class="text-add" id="add-credit">' + icon('plus') + 'Add credit</button></div>' +
       '<label class="check"><input type="checkbox" name="inGrid"' + (item.inGrid !== false ? ' checked' : '') + '>Show in portfolio</label></div>' +
       '<div><div class="asset-grid" id="media"></div>' +
-      '<p class="hint">Leave the cover empty to use the first gallery photo.</p></div></div>' +
+      '<p class="hint">Default cover · First photo</p></div></div>' +
       '<div class="form-grid story"><div><label class="field"><span>Heading</span><textarea name="heading" rows="2">' + esc(item.heading) + '</textarea></label>' +
       field('Website', 'external', item.external, 'type="url" pattern="https?://.+" placeholder="https://…"') + '</div>' +
       '<label class="field"><span>Description</span><textarea name="description" rows="5">' + esc(item.description) + '</textarea></label></div>' +
       '<section id="gallery"><div class="gallery-heading"><h2>Gallery<span class="count" id="gallery-count"></span></h2>' +
-      '<button type="button" class="text-add" id="add-link">' + icon('plus') + 'Add by link</button></div>' +
+      '<div class="gallery-tools"><button type="button" class="text-add" id="gallery-library">' + icon('library') + 'Library</button>' +
+      '<button type="button" class="text-add" id="add-link">' + icon('plus') + 'Add by link</button></div></div>' +
       '<input type="file" multiple id="batch" accept="' + mediaTypes + '" hidden>' +
-      '<button type="button" id="drop">' + icon('plus') + 'Add images and videos or drop them here</button>' +
+      '<button type="button" id="drop">' + icon('upload') + 'Upload or drop files</button>' +
       '<p class="hint" id="batch-progress" role="status" hidden></p>' +
       '<div class="gallery-grid"><div id="photos"></div><aside id="sheet" aria-label="Gallery layout"></aside></div></section>' +
-      (fresh ? '' : '<button type="button" class="danger" id="delete">Delete project</button>'),
+      (fresh ? '' : '<button type="button" class="danger" id="delete">Move to Trash</button>'),
       fields => {
         if (!validGallery()) return;
         const title = fields.get('title').trim();
@@ -868,7 +1290,7 @@
     asset(container, item, 'animation', 'Hover image or loop', {motion:true});
     asset(container, item, 'hero', 'Opening image');
     asset(container, item, 'symbol', 'Project symbol');
-    container.insertAdjacentHTML('beforeend', '<p class="hint">For the symbol, upload a transparent PNG or link an SVG.</p>' +
+    container.insertAdjacentHTML('beforeend', '<p class="hint">Transparent PNG or SVG link</p>' +
       field('Symbol width at 1280 px', 'symbolWidth', item.symbolWidth ?? 183.8, 'type="number" min="1" max="1280" step="any" required'));
     const validGallery = galleryEditor(form, item.gallery, setCover);
     function addCredit(credit, original = -1) {
@@ -889,11 +1311,7 @@
     if (fresh) $('.title').focus();
     else {
       $('#preview').href = '../?project=' + encodeURIComponent(item.id);
-      $('#delete').onclick = async () => {
-        if (busy || uploading || !await confirmAction('Delete project?', '“' + site.projects[index].title + '” will be removed from ' +
-          (demo ? 'this browser’s preview.' : 'the published site.'), 'Delete project')) return;
-        save({...site, projects:site.projects.filter((_, i) => i !== index)}, 'Project deleted');
-      };
+      $('#delete').onclick = () => moveProjects(new Set([site.projects[index].id]), false);
     }
   }
 
@@ -1001,7 +1419,8 @@
   // site.json so a browser-only export never contains broken IndexedDB links.
   async function exportContent() {
     const files = new Map();
-    const raw = JSON.stringify(site, (_, value) => {
+    const {trash, ...active} = site;
+    const raw = JSON.stringify(active, (_, value) => {
       if (!preview.isLocal(value)) return value;
       const path = 'media/uploads/' + value.slice(4).split('/')[0] + '.' + value.split('.').pop().toLowerCase();
       files.set(value, path);
@@ -1056,6 +1475,47 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   }
+  // Let the browser stream the attachment to disk without buffering full films in JS.
+  function downloadArchive(token) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = 'api.php?action=download';
+    form.hidden = true;
+    for (const [name, value] of Object.entries({token, csrf:session.csrf})) {
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = name;
+      field.value = value;
+      form.append(field);
+    }
+    document.body.append(form);
+    try { form.submit(); } finally { form.remove(); }
+  }
+  $('#backup').onclick = async () => {
+    if (!site || busy || uploading || changed) return message('Finish saving before downloading a backup.');
+    const button = $('#backup');
+    busy = button.disabled = main.inert = true;
+    button.setAttribute('aria-busy', 'true');
+    message('Preparing backup…', 0);
+    try {
+      if (demo) {
+        if (preview.read() !== lastDraft) throw new Error('Preview changed in another tab. Reload before downloading.');
+        const file = await window.previewBackup(site, preview, zip, text => message(text, 0));
+        download(file, 'atelier-lomann-preview-' + new Date().toISOString().slice(0, 10) + '.zip');
+        message('Preview backup ready. External videos stay linked.', 6500);
+      } else {
+        const result = await post('backup', {version:session.version});
+        if (!result.token || !result.bytes) throw new Error('No backup was received.');
+        downloadArchive(result.token);
+        message('Backup ready · ' + Math.ceil(result.bytes / 1048576) + ' MB');
+      }
+    } catch (error) {
+      message(error.status === 409 ? 'Content changed. Reload before downloading a backup.' : error.message, 8500);
+    } finally {
+      busy = button.disabled = main.inert = false;
+      button.removeAttribute('aria-busy');
+    }
+  };
   $('#export').onclick = async () => {
     if (changed || busy || uploading) return message('Save your changes before exporting.');
     try { await exportContent(); }

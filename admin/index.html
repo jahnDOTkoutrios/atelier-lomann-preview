@@ -6,13 +6,19 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="same-origin">
   <title>Editor · Atelier Lomann</title>
-  <link rel="stylesheet" href="./editor.css?v=c39f6d31a8c9">
-  <script defer src="./demo.js?v=c463b3c17c0d"></script>
-  <script defer src="./editor.js?v=48836fb10d4e"></script>
+  <link rel="stylesheet" href="./editor.css?v=08b2e2bdd115">
+  <script defer src="./demo.js?v=9ff395ae50b4"></script>
+  <script defer src="./preview-backup.js?v=11c555df2c6f"></script>
+  <script defer src="./editor.js?v=63b09c1338bc"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="download" viewBox="0 0 20 20"><path d="M10 2v12m-5-5 5 5 5-5M2 13v5h16v-5"/></symbol>
+    <symbol id="trash" viewBox="0 0 20 20"><path d="M2 5h16M7 5V2h6v3M4 5l1 13h10l1-13M8 8v7m4-7v7"/></symbol>
     <symbol id="plus" viewBox="0 0 20 20"><path d="M10 2v16M2 10h16"/></symbol>
+    <symbol id="upload" viewBox="0 0 20 20"><path d="M10 14V2m-6 6 6-6 6 6M2 13v5h16v-5"/></symbol>
+    <symbol id="library" viewBox="0 0 20 20"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z"/></symbol>
+    <symbol id="play" viewBox="0 0 20 20"><path d="M5 3v14l11-7z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6.1"/><path d="m13 13 5 5"/></symbol>
     <symbol id="external" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
     <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10h15M10 3l7 7-7 7"/></symbol>
@@ -27,11 +33,13 @@
       <a class="brand" href="./">Atelier Lomann</a>
       <nav aria-label="Editor" hidden>
         <button data-tab="projects">Projects</button>
+        <button data-tab="media">Media</button>
         <button data-tab="pages">Pages</button>
       </nav>
       <div class="utilities">
-        <span id="demo-badge" hidden>Local preview</span>
-        <a href="../" id="preview" target="_blank" rel="noopener">View site<svg aria-hidden="true"><use href="#external"/></svg></a>
+        <span id="demo-badge" title="Changes stay in this browser" hidden>Local preview</span>
+        <button type="button" id="backup" title="Download backup" aria-label="Download backup" hidden><svg aria-hidden="true"><use href="#download"/></svg><span>Backup</span></button>
+        <a href="../" id="preview" aria-label="View site" title="View site" target="_blank" rel="noopener"><span>View site</span><svg aria-hidden="true"><use href="#external"/></svg></a>
         <details id="more-actions" hidden>
           <summary aria-label="More options"><svg aria-hidden="true"><use href="#more"/></svg></summary>
           <div>
@@ -45,10 +53,10 @@
   </header>
   <main class="wrap" tabindex="-1"><p class="subtle">Loading editor…</p></main>
   <div id="notice" role="status" hidden></div>
-  <dialog id="confirm">
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
     <form method="dialog">
-      <h2></h2>
-      <p></p>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-message"></p>
       <div class="buttons">
         <button class="button" value="no" autofocus>Cancel</button>
         <button class="button primary" value="yes"></button>
