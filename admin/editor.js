@@ -933,8 +933,84 @@
     while (site.projects.some(p => p.id === id) || site.trash?.some(entry => entry.project.id === id)) id = base + '-' + n++;
     return id;
   }
-  const layoutOf = photo => ({row:photo.row, width:photo.width, x:photo.x, offsetY:photo.offsetY});
-  const percent = number => Number((number * 100).toFixed(4));
+  // These are the original eight columns, measured inside the 1280 px artboard.
+  // Keep stored coordinates intact until the editor chooses a different layout.
+  const columns = (start, span) => ({x:(60 + start * 152.5) / 1280, width:(span * 152.5 - 60) / 1280});
+  const mobileFull = photo => photo.mobileLayout ? photo.mobileLayout === 'full' : (photo.width ?? 1) > .86;
+  const option = (key, value, label, face, selected) =>
+    '<button type="button" data-' + key + '="' + value + '" title="' + label + '" aria-label="' + label +
+    '" aria-pressed="' + selected + '">' + face + '</button>';
+  function devices(label, phone) {
+    return '<div class="segments devices" role="group" aria-label="' + label + '">' +
+      option('device','desktop','Desktop','<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="17" height="11" rx="1.5"/><path d="M10 14v3m-4 0h8"/></svg>Desktop',!phone) +
+      option('device','mobile','Mobile','<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="1.5" width="10" height="17" rx="2"/><path d="M9 16h2"/></svg>Mobile',phone) + '</div>';
+  }
+
+  function symbolEditor(container, item) {
+    const controls = document.createElement('div');
+    controls.className = 'symbol-settings';
+    let phone = matchMedia('(max-width: 820px)').matches;
+    asset(container, item, 'symbol', 'Project symbol', {onUpdate:display});
+    const symbol = container.lastElementChild;
+    symbol.classList.add('symbol-art');
+    container.append(controls);
+    function display() {
+      controls.hidden = !item.symbol;
+      const desktop = item.symbolWidth ?? 200;
+      const mobileSize = window.LomannPhone?.symbol(item) ?? item.mobileSymbolWidth ?? Math.max(42, Math.min(90, desktop / 5.5));
+      symbol.style.setProperty('--symbol-size',(phone ? mobileSize : desktop / 5.5) + '%');
+      const values = phone ? [null,32,54,76] : [183.8,245,412.5];
+      const current = phone ? (item.mobileSymbolWidth ?? null) : desktop;
+      controls.innerHTML = devices('Symbol preview', phone) +
+        '<div class="segments" role="group" aria-label="Symbol size">' + values.map((size, i) => {
+          const n = i - Number(phone);
+          return option('size',size ?? 'auto',['Small','Medium','Large'][n] || 'Automatic',
+            ['S','M','L'][n] || 'Auto',current === size);
+        }).join('') + '</div>';
+    }
+    controls.onclick = e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      const {device,size} = button.dataset;
+      if (device) phone = device === 'mobile';
+      else {
+        if (size === 'auto') delete item.mobileSymbolWidth;
+        else item[phone ? 'mobileSymbolWidth' : 'symbolWidth'] = Number(size);
+        dirty();
+      }
+      display();
+      $(device ? '[data-device="' + device + '"]' : '[data-size="' + size + '"]',controls)?.focus({preventScroll:true});
+    };
+    display();
+  }
+
+  const layouts = [
+    [],
+    [['Small',[2]],['Medium',[4]],['Large',[6]],['Inset',[8]],['Full bleed',[0]]],
+    [['Compact pair',[2,2]],['Inset pair',[3,3]],['Equal pair',[4,4]],['Left wider',[5,3]],['Right wider',[3,5]]],
+    [['Centred trio',[2,2,2]],['Wide centre',[2,4,2]],['Wide left',[4,2,2]],['Wide right',[2,2,4]]]
+  ];
+  const equalRow = count => {
+    if (count === 1) return [{x:0,width:1}];
+    if (count === 2) return [columns(0,4),columns(4,4)];
+    if (count === 3) return [columns(1,2),columns(3,2),columns(5,2)];
+    const gap = Math.min(.02, .2 / count);
+    const width = (1 - gap * (count - 1)) / count;
+    return Array.from({length:count}, (_,i) => ({width,x:i*(width+gap)}));
+  };
+  function template(spans, alignment) {
+    if (!spans[0]) return [{x:0,width:1}];
+    const free = 8 - spans.reduce((a,b) => a+b,0);
+    let start = alignment === 'left' ? 0 : alignment === 'right' ? free : free / 2;
+    return spans.map(span => { const slot = columns(start,span); start += span; return slot; });
+  }
+  function diagram(slots) {
+    const bleed = slots.length === 1 && slots[0].width === 1;
+    return '<span class="diagram' + (bleed ? ' bleed' : '') + '" aria-hidden="true">' + slots.map(slot =>
+      '<i style="left:' + slot.x * 100 + '%;width:' + slot.width * 100 + '%"></i>').join('') + '</span>';
+  }
+
+  const layoutOf = photo => ({row:photo.row, width:photo.width, x:photo.x, offsetY:photo.offsetY, mobileLayout:photo.mobileLayout});
   const numbered = index => String(index + 1).padStart(2, '0');
 
   function galleryEditor(form, photos, setCover) {
@@ -946,6 +1022,101 @@
     const sameRow = i => i > 0 && photos[i].row != null && photos[i].row === photos[i-1].row;
     const nextRow = () => (photos.at(-1)?.row ?? photos.length) + 1;
     let active = 0;
+    let phone = matchMedia('(max-width: 820px)').matches;
+    const bar = $('#gallery-devices',form);
+    bar.innerHTML = devices('Gallery preview',phone);
+    bar.onclick = e => {
+      const mode = e.target.closest('[data-device]');
+      if (!mode) return;
+      phone = mode.dataset.device === 'mobile';
+      for (const b of $$('[data-device]',bar)) b.setAttribute('aria-pressed',b === mode);
+      updatePickers();
+      drawSheet();
+    };
+
+    // Custom desktop layouts belong to slots, so reordering photos keeps their reset buttons.
+    const resets = [];
+    function rowStart(i) {
+      while (sameRow(i)) i--;
+      return i;
+    }
+    function rowMembers(first) {
+      let last=first;
+      while (last+1 < photos.length && sameRow(last+1)) last++;
+      return photos.slice(first,last+1);
+    }
+    const closeTo = (a,b) => Math.abs(a-b)<.00001;
+    function updatePickers() {
+      bar.hidden = !photos.length;
+      sheet.classList.toggle('phone',phone);
+      photos.forEach((photo,i) => {
+        const settings = $('.photo-settings',list.children[i]);
+        const picker = $('.layout-picker',settings);
+        const first = rowStart(i);
+        const row = rowMembers(first);
+        const single = row.length === 1;
+        const paired = $('[name=paired]',settings);
+        paired.parentNode.hidden = !i || phone;
+        const x = photo.x ?? 0, width = photo.width ?? 1;
+        const align = closeTo(x,(1-width)/2) ? 'center' : closeTo(x,60/1280) ? 'left' :
+          closeTo(x+width,1220/1280) ? 'right' : null;
+        const presets = layouts[row.length] || [['Equal widths',[]]];
+        const slotsFor = spans => spans.length ? template(spans,single ? align : 'center') : equalRow(row.length);
+        let matchesPreset = false;
+        if (phone) {
+          picker.innerHTML = '<div class="segments" role="group" aria-label="Mobile margins">' +
+            [['auto','Auto'],['inset','Inset'],['full','Full']].map(([v,label]) =>
+              option('margin',v,label,label,(photo.mobileLayout || 'auto') === v)).join('') + '</div>';
+        } else {
+          picker.innerHTML = '<div class="segments templates" role="group" aria-label="' +
+            (single ? 'Image size' : 'Row layout') + '">' +
+            presets.map(([title,spans],k) => {
+              const slots=slotsFor(spans);
+              const selected=slots.every((slot,n)=>closeTo(slot.width,row[n].width ?? 1) &&
+                closeTo(slot.x,row[n].x ?? 0) && !row[n].offsetY);
+              if (selected) matchesPreset = true;
+              return option('layout',k,title,diagram(slots),selected);
+            }).join('') + '</div>' +
+            (single ? '<div class="segments" role="group" aria-label="Alignment">' +
+              [['left','Left'],['center','Centre'],['right','Right']].map(([pos,label]) =>
+                option('position',pos,label,label,align===pos && width<1160/1280)).join('') + '</div>' : '') +
+            (resets[first] ? '<button type="button" class="reset-layout">Reset layout</button>' : '');
+        }
+        picker.onclick = e => {
+          const b=e.target.closest('button');
+          if (!b || uploading || busy) return;
+          const {position,layout,margin}=b.dataset;
+          const reset = b.classList.contains('reset-layout');
+          if (!margin && !matchesPreset && !resets[first]) {
+            resets[first] = row.map(({width,x,offsetY}) => ({width,x,offsetY}));
+          }
+          if (reset) {
+            row.forEach((p,j) => Object.assign(p,resets[first][j]));
+            delete resets[first];
+          } else if (margin) {
+            if (margin==='auto') delete photo.mobileLayout;
+            else photo.mobileLayout=margin;
+          } else if (position) {
+            // Reposition within the print margins. Start with a useful size for a full-width image.
+            let width=photo.width ?? 1;
+            if (width >= 1160/1280) width=columns(0,position==='center'?6:4).width;
+            photo.width=width;
+            photo.x=position==='left'?60/1280:position==='right'?1220/1280-width:(1-width)/2;
+          } else {
+            const slots = slotsFor(presets[Number(layout)][1]);
+            row.forEach((p,j)=>Object.assign(p,slots[j],{offsetY:0}));
+          }
+          updatePickers();
+          drawSheet();
+          select(i);
+          const focus = reset ? $('.photo-handle',list.children[i]) :
+            $('[data-' + (position ? 'position' : margin ? 'margin' : 'layout') + '="' +
+              (position || margin || layout) + '"]',picker);
+          focus?.focus({preventScroll:true});
+          dirty();
+        };
+      });
+    }
 
     function select(index) {
       active = index;
@@ -963,21 +1134,27 @@
       $('#gallery-count').textContent = count;
       sheet.hidden = !count;
       let row;
-      photos.forEach((photo, i) => {
-        if (!sameRow(i)) {
+      const slots = phone && window.LomannPhone ? window.LomannPhone.layout(photos) :
+        photos.map((photo, index) => ({ index, size:mobileFull(photo)?'f':'', gap:25 }));
+      slots.forEach(({index:i, size, gap}, position) => {
+        const photo = photos[i];
+        if (phone ? size !== 'right' : !sameRow(i)) {
           row = document.createElement('div');
           row.className = 'sheet-row';
+          if (phone && position) row.style.marginTop = (gap / 390 * 100) + '%';
           sheet.append(row);
         }
         const thumb = document.createElement('button');
-        const w = photo.width ?? 1, x = photo.x ?? 0;
+        const half = size === 'left' || size === 'right' || size === 'c';
+        const w = phone ? (half ? 157.5/390 : size === 'f' ? 1 : 340/390) : photo.width ?? 1;
+        const x = phone ? (size === 'right' ? 207.5 : size === 'c' ? 116.25 : size === 'f' ? 0 : 25) / 390 : photo.x ?? 0;
         thumb.type = 'button';
         thumb.dataset.index = i;
         thumb.setAttribute('aria-label', 'Edit gallery item ' + (i + 1) + (photo.alt ? ' · ' + photo.alt : ''));
         thumb.style.gridArea = '1 / 1';
         thumb.style.width = (100 * w) + '%';
         thumb.style.marginLeft = (100 * x) + '%';
-        thumb.style.marginTop = (100 * (photo.offsetY || 0)) + '%';
+        thumb.style.marginTop = (phone ? 0 : 100 * (photo.offsetY || 0)) + '%';
         thumb.style.aspectRatio = photo.ratio || 1.5;
         thumb.classList.toggle('selected', active === i);
         if (photo.video || isMovie(photo.src)) {
@@ -1001,7 +1178,7 @@
         thumb.onclick = () => {
           select(i);
           list.children[i].scrollIntoView({block:'center'});
-          $('input[name="alt"]', list.children[i]).focus({preventScroll:true});
+          $('.photo-handle', list.children[i]).focus({preventScroll:true});
         };
         row.append(thumb);
       });
@@ -1021,6 +1198,8 @@
 
     function setJoined(index, joined) {
       // Reflow only the rows touched by a join or split.
+      delete resets[rowStart(index)];
+      delete resets[rowStart(index - 1)];
       const groups = [];
       photos.forEach((photo, i) => {
         if (!(i === index ? joined : sameRow(i))) groups.push([]);
@@ -1029,11 +1208,10 @@
       const affected = [photos[index], photos[index - 1]];
       groups.forEach((group, n) => {
         const resize = group.some(photo => affected.includes(photo));
-        const gap = Math.min(.02, .2 / group.length);
-        const width = (1 - gap * (group.length - 1)) / group.length;
+        const slots = equalRow(group.length);
         group.forEach((photo, i) => {
           photo.row = n + 1;
-          if (resize) Object.assign(photo, {width, x:i * (width + gap), offsetY:0});
+          if (resize) Object.assign(photo,slots[i],{offsetY:0});
         });
       });
       render(index);
@@ -1055,14 +1233,12 @@
           '<button type="button" class="later" aria-label="Move photo down"' + (i === photos.length - 1 ? ' disabled' : '') + '>↓</button>' +
           '</div>' +
           '<div class="photo-body"><div class="photo-media"></div><div class="photo-settings">' +
-          field('Alternative text', 'alt', photo.alt, 'placeholder="Describe the image"') +
-          '<label class="check"' + (i === 0 ? ' hidden' : '') + '><input type="checkbox" name="paired"' +
-          (sameRow(i) ? ' checked' : '') + '>Next to previous photo</label>' +
-          '<div class="two">' + field('Width %','width',percent(photo.width ?? 1),'type="number" min="0.001" max="100" step="any" required') +
-          field('Left %','offset',percent(photo.x ?? 0),'type="number" min="0" max="99.999" step="any" required') +
-          '</div><div class="alignments"><button type="button" data-position="left">Left</button>' +
-          '<button type="button" data-position="center">Centre</button><button type="button" data-position="right">Right</button>' +
-          '<button type="button" data-position="full">Full</button></div></div></div>';
+          '<div class="layout-picker"></div>' +
+          '<label class="check"><input type="checkbox" name="paired"' +
+          (sameRow(i) ? ' checked' : '') + '>Join previous row</label>' +
+          '<details class="alt-option"><summary>Alt text</summary>' +
+          field('Alternative text','alt',photo.alt,'placeholder="Describe the image"') +
+          '</details></div></div>';
         list.append(card);
         const useCover = document.createElement('button');
         useCover.hidden = !!photo.video || isMovie(photo.src);
@@ -1097,47 +1273,26 @@
         removePhoto.onclick = async () => {
           if (uploading || (photo.src && !await confirmAction('Remove item ' + (i + 1) + '?', 'This removes it from the gallery when you save.', 'Remove'))) return;
           const row = photo.row;
+          delete resets[rowStart(i)];
+          resets.splice(i, 1);
           photos.splice(i, 1);
           const rest = row != null ? photos.filter(p => p.row === row) : [];
-          if (rest.length === 1) Object.assign(rest[0], {width:1, x:0});
+          if (rest.length === 1) Object.assign(rest[0], {width:1, x:0, offsetY:0});
           render(i);
           dirty();
         };
         const alt = $('[name=alt]', card);
-        alt.oninput = () => { photo.alt = alt.value; };
+        alt.oninput = () => {
+          photo.alt = alt.value;
+          const thumb = $('[data-index="' + i + '"]',sheet);
+          if (thumb) thumb.setAttribute('aria-label','Edit gallery item ' + (i+1) + (photo.alt ? ' · ' + photo.alt : ''));
+        };
         $('[name=paired]', card).onchange = e => {
           if (uploading) e.target.checked = sameRow(i);
           else setJoined(i, e.target.checked);
         };
-        const width = $('[name=width]', card);
-        const offset = $('[name=offset]', card);
-        function updateLayout() {
-          const w = width.valueAsNumber / 100;
-          const x = offset.valueAsNumber / 100;
-          offset.setCustomValidity(w + x > 1.000001 ? 'Left margin and width must total 100% or less.' : '');
-          if (!width.validity.valid || !offset.validity.valid) return;
-          photo.width = Math.min(w, 1 - x);
-          photo.x = x;
-          const thumb = sheet.querySelector('[data-index="' + i + '"]');
-          thumb.style.width = (photo.width * 100) + '%';
-          thumb.style.marginLeft = (photo.x * 100) + '%';
-        }
-        width.oninput = offset.oninput = updateLayout;
-        for (const button of $$('[data-position]', card)) button.onclick = () => {
-          const position = button.dataset.position;
-          const left = sameRow(i) ? percent((photos[i - 1].x || 0) + photos[i - 1].width + .02) : 0;
-          const right = i + 1 < photos.length && sameRow(i + 1) ? percent(photos[i + 1].x - .02) : 100;
-          const available = right - left;
-          if (available <= 0) return message('Split this row or adjust the width of its neighbours first.');
-          if (position === 'full') width.value = available;
-          else if (width.valueAsNumber === 100) width.value = Math.min(available, position === 'center' ? 66 : 49);
-          else if (!(width.valueAsNumber <= available)) width.value = available;
-          const space = available - width.valueAsNumber;
-          offset.value = left + (position === 'right' ? space : position === 'center' ? space / 2 : 0);
-          updateLayout();
-          dirty();
-        };
       });
+      updatePickers();
       drawSheet();
     }
 
@@ -1239,7 +1394,7 @@
       '<button type="button" class="text-add" id="add-credit">' + icon('plus') + 'Add credit</button></div>' +
       '<label class="check"><input type="checkbox" name="inGrid"' + (item.inGrid !== false ? ' checked' : '') + '>Show in portfolio</label></div>' +
       '<div><div class="asset-grid" id="media"></div>' +
-      '<p class="hint">Default cover · First photo</p></div></div>' +
+      '<details id="hover-option" class="alt-option"><summary>Hover image or loop</summary></details></div></div>' +
       '<div class="form-grid story"><div><label class="field"><span>Heading</span><textarea name="heading" rows="2">' + esc(item.heading) + '</textarea></label>' +
       field('Website', 'external', item.external, 'type="url" pattern="https?://.+" placeholder="https://…"') + '</div>' +
       '<label class="field"><span>Description</span><textarea name="description" rows="5">' + esc(item.description) + '</textarea></label></div>' +
@@ -1249,6 +1404,7 @@
       '<input type="file" multiple id="batch" accept="' + mediaTypes + '" hidden>' +
       '<button type="button" id="drop">' + icon('upload') + 'Upload or drop files</button>' +
       '<p class="hint" id="batch-progress" role="status" hidden></p>' +
+      '<div id="gallery-devices"></div>' +
       '<div class="gallery-grid"><div id="photos"></div><aside id="sheet" aria-label="Gallery layout"></aside></div></section>' +
       (fresh ? '' : '<button type="button" class="danger" id="delete">Move to Trash</button>'),
       fields => {
@@ -1263,7 +1419,6 @@
         const next = {...item, title, id:item.id || uniqueId(title), year:fields.get('year').trim(),
           tags:[...item.tags.filter(tag => tags.includes(tag)), ...tags.filter(tag => !item.tags.includes(tag))],
           heading:fields.get('heading').trim(), description:fields.get('description').trim(), external:fields.get('external').trim(),
-          symbolWidth:Number(fields.get('symbolWidth')),
           credits, inGrid:fields.has('inGrid')};
         const generated = [
           ['Type', next.tags.map(tag => '• ' + tag.toUpperCase()).join(' '), item.tags.join() !== next.tags.join()],
@@ -1287,11 +1442,11 @@
     const setCover = asset(container, item, 'image', 'Cover', {onUpdate: () => {
       if (item.coverSet?.original !== item.image) delete item.coverSet;
     }});
-    asset(container, item, 'animation', 'Hover image or loop', {motion:true});
     asset(container, item, 'hero', 'Opening image');
-    asset(container, item, 'symbol', 'Project symbol');
-    container.insertAdjacentHTML('beforeend', '<p class="hint">Transparent PNG or SVG link</p>' +
-      field('Symbol width at 1280 px', 'symbolWidth', item.symbolWidth ?? 183.8, 'type="number" min="1" max="1280" step="any" required'));
+    symbolEditor(container,item);
+    const optional = $('#hover-option',form);
+    optional.open = !!item.animation;
+    asset(optional,item,'animation','Hover image or loop',{motion:true});
     const validGallery = galleryEditor(form, item.gallery, setCover);
     function addCredit(credit, original = -1) {
       const row = document.createElement('div');
