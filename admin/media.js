@@ -241,7 +241,8 @@
       if (!target.buffer?.byteLength || target.buffer.byteLength > options.limit) {
         throw new MediaError(loop ? 'Export a smaller clip under 2 MiB.' : 'Export a smaller film under 96 MiB or use a hosted link.');
       }
-      const copy = new File([target.buffer], stem(file) + '.mp4', {type:'video/mp4'});
+      const name = loop ? stem(file).replace(/-loop$/i, '') + '-loop' : stem(file);
+      const copy = new File([target.buffer], name + '.mp4', {type:'video/mp4'});
       result = open(m, copy);
       const check = await inspect(result);
       const expected = loop ? Math.min(6, duration) : duration;

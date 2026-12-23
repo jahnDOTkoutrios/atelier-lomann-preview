@@ -569,6 +569,12 @@
         add(section.mobileImage, title, 'Phone image');
       });
     }
+    for (const item of items.values()) {
+      const meta = mediaMeta.get(item.url);
+      item.kind = !item.video ? 'Image' : !meta ? 'Video' : meta.loop ? 'Silent loop' :
+        meta.hasAudio ? 'Film with sound' : 'Silent film';
+      if (meta) item.kind += ' · ' + (meta.duration < 1 ? '<1' : Math.round(meta.duration)) + ' s';
+    }
     return [...items.values()];
   }
 
@@ -669,7 +675,7 @@
         if (accept === imageTypes && item.video || accept === videoTypes && !item.video) return false;
         if (filter === 'image' && item.video || filter === 'video' && !item.video) return false;
         if (filter === 'uploads' && !item.uploaded || filter === 'unused' && item.uses.length) return false;
-        const text = [item.name, item.url, ...item.uses.flatMap(u => [u.owner,u.role])].join(' ').toLowerCase();
+        const text = [item.name, item.url, item.kind, ...item.uses.flatMap(u => [u.owner,u.role])].join(' ').toLowerCase();
         return terms.every(term => text.includes(term));
       });
       for (const button of $$('[data-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
@@ -683,10 +689,10 @@
         const detail = first ? first.role + (item.uses.length > 1 ? ' +' + (item.uses.length - 1) : '') : 'Unused';
         tile.className = 'media-tile';
         tile.dataset.url = item.url;
-        tile.title = item.name;
+        tile.title = item.name + ' · ' + item.kind;
         tile.innerHTML = '<span class="media-thumb">' + (item.video ? '<span class="play">' + icon('play') + '</span>' : '') +
           '<span class="marker"></span></span><span class="media-name">' + esc(name) + '</span>' +
-          '<small>' + esc(detail) + ' · ' + (item.video ? 'Video' : 'Image') + '</small>';
+          '<small>' + esc(item.kind) + ' · ' + esc(detail) + '</small>';
         tile.onclick = () => {
           if (!picking) return inspectMedia(item);
           if (selected.has(item.url)) selected.delete(item.url);
@@ -756,7 +762,9 @@
         refreshPublish();
       }
       if (added.length) {
-        files.unshift(...added);
+        const posters = added.filter(item => item.meta?.poster).map(item =>
+          ({url:item.meta.poster, name:item.name.replace(/\.mp4$/i, '-poster.') + item.meta.poster.split('.').pop()}));
+        files.unshift(...added, ...posters);
         if (picking && !multiple) selected.clear();
         if (picking) for (const file of multiple ? added : added.slice(0,1)) selected.add(file.url);
         filter = kinds[0][0];
