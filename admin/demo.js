@@ -31,14 +31,34 @@
 
   const isLocal = value => typeof value === 'string' && value.startsWith('idb:');
   const file = id => transact('readonly', store => store.get(id));
-  // Listing keys avoids loading every uploaded film into memory.
+  // Keep the original file keys intact. List only keys and small metadata
+  // records so browsing the library never reads the film data.
   async function uploads() {
-    const keys = await transact('readonly', store => store.getAllKeys());
-    return keys.filter(isLocal).map(url => ({url}));
+    const items = [];
+    await transact('readonly', store => {
+      const request = store.getAllKeys();
+      request.onsuccess = () => {
+        const keys = new Set(request.result);
+        for (const url of keys) {
+          if (!isLocal(url)) continue;
+          const item = {url};
+          items.push(item);
+          if (keys.has('meta:' + url)) {
+            const read = store.get('meta:' + url);
+            read.onsuccess = () => { item.meta = read.result; };
+          }
+        }
+      };
+      return request;
+    });
+    return items;
   }
-  async function upload(media) {
+  async function upload(media, meta) {
     const id = 'idb:' + crypto.randomUUID() + '/' + encodeURIComponent(media.name);
-    await transact('readwrite', store => store.put(media, id));
+    await transact('readwrite', store => {
+      if (meta && /\.(mp4|m4v|mov|webm)$/i.test(media.name)) store.put(meta, 'meta:' + id);
+      return store.put(media, id);
+    });
     return id;
   }
 

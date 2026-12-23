@@ -54,6 +54,8 @@
     else pic.decode().then(reveal,()=>{if(pic.naturalWidth)reveal()});
   }
   const isMovie=f=>f.video||/\.(mov|mp4|webm|m4v)(?:[?#]|$)/i.test(f.src);
+  const movieInfo=f=>f.src&&f.videoMeta?.src===f.src?f.videoMeta:null;
+  const moviePoster=f=>f.poster||movieInfo(f)?.poster;
   const hasDialog=()=>!!$('dialog[open]');
   const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
     for(const e of entries)if(e.target.isConnected){videos.set(e.target,e.isIntersecting);updateMovie(e.target)}
@@ -83,8 +85,11 @@
   ]);
   function media(container,f){
     if(!isMovie(f))return still(container,f.src,f.alt||'');
+    const meta=movieInfo(f),poster=moviePoster(f);
+    if(!f.ratio&&meta?.width>0&&meta.height>0)container.style.aspectRatio=meta.width+' / '+meta.height;
     const v=add(container,'video');v.muted=v.defaultMuted=v.loop=v.playsInline=true;
     v.setAttribute('aria-label',f.alt||'Film');v.dataset.url=f.src;v.preload='none';
+    if(poster)v.poster=poster;
     const sound=button(container,'film-sound','Ton',()=>{
       if(sound.hidden||v.controls)return;
       for(const other of videos.keys())if(other!==v)other.muted=true;
@@ -92,11 +97,13 @@
       syncSound();
     });
     const syncSound=()=>{
-      sound.hidden=silentFilms.has(f.src)||(v.readyState>=1&&v.audioTracks?.length===0)||
+      sound.hidden=meta?.hasAudio===false||silentFilms.has(f.src)||(v.readyState>=1&&v.audioTracks?.length===0)||
         (v.readyState>=2&&v.mozHasAudio===false);
       sound.setAttribute('aria-pressed',String(!v.muted));
     };
     v.onvolumechange=v.onloadedmetadata=v.onloadeddata=syncSound;
+    v.audioTracks?.addEventListener?.('addtrack',syncSound);
+    v.audioTracks?.addEventListener?.('removetrack',syncSound);
     syncSound();
     v.onclick=()=>{if(!sound.hidden&&!v.controls)sound.click()};
     if(observer)observer.observe(v);else{videos.set(v,true);updateMovie(v)}
@@ -269,7 +276,8 @@
     });
   }
 
-  const cover=p=>p.image||p.gallery?.find(f=>!isMovie(f))?.src||p.hero;
+  const cover=p=>p.image||p.gallery?.find(f=>!isMovie(f))?.src||p.hero||
+    p.gallery?.map(moviePoster).find(Boolean);
   const projectURL=p=>'?project='+encodeURIComponent(p.id);
   function tile(parent,p,i){
     const a=anchor(parent,'tile','',projectURL(p));a.setAttribute('aria-label',p.title);
@@ -296,7 +304,7 @@
         timer=setTimeout(()=>{
           if(!a.isConnected)return;
           if(isMovie({src:p.animation})){
-            m=add(a,'video','hover');m.autoplay=m.muted=m.playsInline=m.loop=true;m.src=p.animation;
+            m=add(a,'video','hover');m.autoplay=m.muted=m.defaultMuted=m.playsInline=m.loop=true;m.src=p.animation;
           }else m=still(a,p.animation,'',true);
         },55);
       };

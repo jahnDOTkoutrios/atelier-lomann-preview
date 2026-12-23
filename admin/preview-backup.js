@@ -47,7 +47,10 @@ window.previewBackup = async function (site, preview, zip, progress = () => {}) 
   }
 
   // Also retain unused uploads and the original display names for the PHP library.
-  for (const {url} of await preview.uploads()) portable(url);
+  for (const {url, meta} of await preview.uploads()) {
+    const path = portable(url);
+    if (meta) add('private/media-names/' + path.split('/').pop() + '.json', json(meta));
+  }
   for (const [id, path] of uploads) {
     const file = await preview.file(id);
     if (!file?.size) throw new Error('A saved upload is missing from this browser. Restore or replace it before backing up.');
